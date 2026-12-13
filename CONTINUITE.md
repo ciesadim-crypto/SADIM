@@ -27,3 +27,7 @@ La v25 poursuit le travail de la v24 sur les phases orientées, les dispositaire
 Chaque titre reste lisible sans symboles. Seul le calque décoratif SVG derrière les titres d’aspects reçoit les glyphes. Le disque de la Lune a son propre espace avec un liseré lumineux. Conserver les tests de mise à jour hors connexion et les clés de stockage de la v24.
 
 Consulter [METHODE.md](METHODE.md) pour les conventions, les limites et la procédure de contrôle. Relancer les tests sur le site public après chaque publication.
+
+## V26 — Ciel collectif et transits personnels
+
+Les 45 scènes du ciel collectif illustrent des situations possibles. Leur lecture varie selon l’angle et la phase. Dans la vue des transits personnels, les dates d’exactitude sont attachées à chaque fiche et vérifiées par le test du navigateur. Les calculs, les clés des profils et les réglages de la v25 sont conservés.

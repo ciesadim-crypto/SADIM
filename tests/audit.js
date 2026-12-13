@@ -11,7 +11,7 @@
   for(const p of node.querySelectorAll('p:not(.cycle-chain)')){
    if(p.closest('.reading-tech'))continue;
    const value=p.textContent.trim();
-   assert(!/undefined|NaN|\[object|(?:^|\s)(?:de le |de les |que Uranus|de Uranus|à le |à les |de (?:ouvrir|orienter|élargir|agir)|[Ss]on conjonction)|Le mouvement passe entre|les chevilles et les cuisses/.test(value.replace(/de le (?:quitter|modifier|réinventer)/g,'').replace(/de les (?:faire|voir|tenir|rendre|mettre|offrir)/g,'')),value);
+   assert(!/undefined|NaN|\[object|(?:^|\s)(?:de le |de les |que Uranus|de Uranus|à le |à les |de (?:ouvrir|orienter|élargir|agir|interrompre|accepter)|[Ss]on conjonction)|Le mouvement passe entre|les chevilles et les cuisses/.test(value.replace(/de le (?:quitter|modifier|réinventer)/g,'').replace(/de les (?:faire|voir|tenir|rendre|mettre|offrir)/g,'')),value);
    for(const {segment} of seen.segment(value)){
     const key=segment.toLocaleLowerCase('fr').trim().replace(/[.!?]+$/,'');
     assert(!lines.has(key),'Doublon '+segment);
@@ -23,6 +23,8 @@
  }
  try{
   assert(sadimSignReadings.length===10&&sadimSignReadings.every(a=>a.length===12),'signs');
+  assert(new Set(Object.values(sadimCollectiveScenes)).size===45,'scènes collectives');
+  for(let i=0;i<10;i++)for(let j=i+1;j<10;j++)assert(sadimCollectiveScenes[''+i+j]?.length>60,'duo '+i+j);
   for(let n=0;n<360;n++)assert(Number.isInteger(sadimCycles.bound(n)),'terme '+n);
   for(const boundary of [SADIM_MIN,SADIM_MAX]){
    assert(natalPositions(boundary).every(Number.isFinite),'boundary');
@@ -49,7 +51,17 @@
    assert(!quotes.has(today.querySelector('blockquote')?.textContent),'citation du jour');
    const exact=[false,true].flatMap(fixed=>sadimCycles.dayContacts(u,consultationDay(u),fixed?v:null,h)
     .filter(x=>x.exact).map(x=>[x.i,x.j,x.k,x.time,fixed]));
-   audit(sadimModeReading('sky'));audit(sadimModeReading('transits'));
+   audit(sadimModeReading('sky'));
+   const transits=sadimModeReading('transits');
+   audit(transits);
+   const personal=sadimCycles.dayContacts(u,consultationDay(u),v,h);
+   const transitCards=transits.querySelectorAll('.daily-essay');
+   const lunar=personal.filter(x=>x.i===1).length;
+   assert(transitCards.length===Math.min(lunar,6)+Math.min(personal.length-lunar,12),'transits manquants');
+   for(const card of transitCards){
+    assert(card.querySelector('.sadim-aspect-mast')&&card.querySelectorAll(':scope > p').length>=2,'transit incomplet '+q.date+' '+card.textContent.slice(0,260));
+    assert([...card.querySelectorAll(':scope > small')].some(a=>/^(Passage[s]? exact|Aucun passage exact)/.test(a.textContent))||card.textContent.includes('hors couverture'),'date hors de la fiche '+card.textContent.slice(0,120));
+   }
    return {t,v,houses:v.map(p=>h.house(p)),asc:h.asc,speed:net.speed,edges,exact,intro:intro.join('\n'),daily:today.querySelectorAll('.daily-essay').length,today:all};
   });
  }finally{getActiveProfile=old;sadimReadingActive=active;sadimSelectedTime=selected}

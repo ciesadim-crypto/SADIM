@@ -77,7 +77,7 @@ function priorityWindow(x,c){
  const date=t=>new Intl.DateTimeFormat('fr-FR',{timeZone:consultationZone(),day:'numeric',month:'long',year:'numeric'}).format(t);
  const span='Du '+date(a)+' au '+date(b)+', '+subj(x.i)+' reste dans les cinq degrés d’orbe retenus pour cet aspect.';
  if(!hits.length)return span+' Le mouvement apparent change de sens avant que le contact ne soit exact.';
- if(hits.length===1)return span+' Le contact est exact le '+date(hits[0].time)+' à '+clock(hits[0].time)+' ('+consultationZone()+').';
+ if(hits.length===1)return span+' Le contact '+(hits[0].time<c.t?'a été':'sera')+' exact le '+date(hits[0].time)+' à '+clock(hits[0].time)+' ('+consultationZone()+').';
  const pass=hits.find(e=>e.time>=c.t);
  return span+' Les changements de direction produisent '+hits.length+' passages exacts dans cet intervalle. '+(pass?'Le prochain a lieu le '+date(pass.time)+' à '+clock(pass.time)+'.':'Le dernier a eu lieu le '+date(hits.at(-1).time)+'.');
 }
@@ -334,7 +334,8 @@ function synthesis(x,c,p){
   if(why)p(why);
   if(facts[i].main===(i===x.i?x.j:x.i)){
    const j=i===x.i?x.j:x.i;
-   p(planet(j)+' gouverne la triplicité '+['de feu','de terre','d’air','d’eau'][z%4]+' dans ce thème '+(net.traditional.day?'diurne':'nocturne')+'. La position '+gen(i)+' en '+Z[z][0]+' fait donc intervenir les ressources '+gen(j)+' en maison '+home(j)+'.');
+   const element=['de feu','de terre','d’air','d’eau'][z%4];
+   p('Dans ce thème '+(net.traditional.day?'diurne':'nocturne')+', '+subj(j)+' en maison '+home(j)+' gouverne la triplicité '+element+' dont relève '+subj(i)+' en '+Z[z][0]+'.');
   }
  }
  return linked;
@@ -415,7 +416,7 @@ const dayKeys=[
  'la place que tu peux revendiquer','les conditions de ton repos','ce que tu es libre de dire ou de signer','la valeur que tu attribues à un lien','ta marge de manœuvre dans un conflit','les perspectives qui te sont réellement ouvertes','les obligations dont tu dois répondre','ta liberté de changer de méthode','la confiance que tu places dans une promesse','la part de pouvoir que tu acceptes de déléguer'
 ];
 const movingKeys=[
- 'ce que la situation rend public','le besoin de sécurité qui se manifeste dans l’immédiat','ce qui vient d’être dit ou écrit','la contrepartie offerte','la pression pour agir','la possibilité de prendre plus de place','le poids des engagements antérieurs','la remise en cause des règles','le décalage entre une promesse et ses garanties','la concentration des moyens de décision'
+ 'ce que la situation rend public','le besoin de sécurité qui se manifeste dans l’immédiat','ce qui vient d’être dit ou écrit','la contrepartie offerte','la pression pour agir','la possibilité de prendre plus de place','le poids des engagements antérieurs','la remise en cause des règles','la part d’incertitude d’une promesse','la concentration des moyens de décision'
 ];
 const judgement=[
  'L’enjeu est de savoir si le bénéfice de la décision revient à la personne qui en portera la responsabilité.',
@@ -442,8 +443,7 @@ function transitReading(x,c){
  const direct=c.ruled(x.j).filter(h=>h!==x.natalHouse&&h!==x.transitHouse);
  const tie=direct.length?' La maîtrise de la maison '+direct[0]+' par '+subj(x.j)+' étend cet enjeu à un autre domaine, '+axis[direct[0]-1]+'.':'';
  const who=x.i===x.j?'Dans ce dialogue entre deux positions '+gen(x.i)+', '+movingKeys[x.i]+' remet en jeu '+dayKeys[x.j]+'.':lead;
- const feedback=R[x.zb]===x.i&&x.i!==x.j?' La planète en transit gouverne elle-même le signe '+gen(x.j)+' dans le thème natal.':'';
- return who+feedback+tie;
+ return who+tie;
 }
 function annual(c){
  const h=sadimAge(c.p,c.t)%12+1,z=(c.h.z+h-1)%12,r=c.lord;
@@ -546,34 +546,81 @@ function collectiveReading(x,c,long,say){
   say(rulers);
  }else{
   say(timing(x,false)+' En '+Z[x.za][0]+', '+subj(x.i)+' '+sadimSignReadings[x.i][x.za]+'. En '+Z[x.zb][0]+', '+subj(x.j)+' '+sadimSignReadings[x.j][x.zb]+'.');
-  const relation=[
-   'Dans le même geste se jouent '+topics[x.i]+' et '+topics[x.j]+'.',
-   'Les deux positions rendent visible un désaccord entre des intérêts liés à deux questions distinctes, '+topics[x.i]+' et '+topics[x.j]+'.',
-   'La tension porte sur les moyens à répartir entre deux exigences, '+topics[x.i]+' et '+topics[x.j]+'.',
-   'Le passage est aisé entre '+topics[x.i]+' et '+topics[x.j]+'. Ce qui circule sans obstacle peut aussi échapper au débat.',
-   'Le sextile ouvre un terrain commun entre '+topics[x.i]+' et '+topics[x.j]+'. L’existence d’un relais ne garantit pas que chacun puisse s’en servir.',
-   'Un changement qui concerne '+topics[x.i]+' peut imposer des ajustements peu visibles dans un autre domaine, '+topics[x.j]+'.'
+  const moment=m.phase<180;
+  const issue=purposes[m.a],other=purposes[m.b];
+  const emphasis=[
+   'La conjonction réunit dans un même geste deux intentions, '+issue+' et '+other+'.',
+   'À l’opposition, qui peut encore '+issue+' si l’autre partie se réserve le droit de '+other+' ?',
+   moment?'Le carré croissant met à l’épreuve les moyens réunis pour '+issue+'.':'Le carré décroissant invite à examiner ce qu’il a fallu sacrifier pour '+other+'.',
+   moment?'Au trigone croissant, le travail déjà accompli pour '+issue+' peut faciliter la suite.':'Au trigone décroissant, les appuis acquis pour '+other+' peuvent se transmettre à d’autres.',
+   moment?'Le sextile croissant favorise une première alliance pour '+issue+'.':'Au sextile décroissant, une expérience commune peut servir de point d’appui pour '+other+'.',
+   'Le quinconce fait ressortir un coût indirect. Que faut-il réorganiser pour '+issue+' ?'
   ][x.k];
-  say(relation);
+  say(sadimCollectiveScenes[pair(x)]+' '+emphasis);
  }
  const y=connected(x,sadimCycles.chart(x.time,v),-1,c.pivots)[0];
  if(y){
   c.pivots.add(pair(y));
   const third=[y.i,y.j].find(i=>i!==x.i&&i!==x.j),shared=third===y.i?y.j:y.i;
   if(long)say('Le second cycle à suivre est celui '+gen(shared)+' et '+gen(third)+'. '+cap(fullAspect(y))+' '+relativeMotion(y)+', à '+sadimCycles.fmt(y.error)+'° de l’exactitude. En arrière-plan se dessine une autre question, '+cultural[third]+'.');
-  else say(planet(shared)+' forme aussi '+indefinite[y.k]+' avec '+subj(third)+' en '+Z[Math.floor(v[third]/30)][0]+'. La question est alors de savoir '+thirdIssue[third]+'.');
+  else say(planet(shared)+' forme aussi '+indefinite[y.k]+' avec '+subj(third)+' en '+Z[Math.floor(v[third]/30)][0]+'. Ce second aspect '+relativeMotion(y)+' et pose la question de savoir '+thirdIssue[third]+'.');
  }
 }
-function transitStudy(x,c,say){
+// Confronter l'initiative du transit aux conditions de la maison natale.
+// Une même maison peut recevoir plusieurs transits le même jour.
+const circumstances=[
+ 'la possibilité de se présenter sous son propre nom',
+ 'la liberté de disposer de ses revenus une fois les frais déduits',
+ 'la liberté de répondre sans passer par un intermédiaire',
+ 'le droit de choisir qui entre chez soi',
+ 'le temps libre que réclame une envie encore sans forme',
+ 'la possibilité de choisir son rythme de travail',
+ 'la capacité de renégocier un accord à deux',
+ 'la possibilité de répartir les frais en cas de rupture',
+ 'la possibilité de faire reconnaître un savoir acquis ailleurs',
+ 'le droit de modifier une décision dont on répond publiquement',
+ 'la liberté de contester une décision de groupe',
+ 'la possibilité de se retirer sans perdre ses appuis'
+];
+function transitStudy(b,x,c,say){
  const i=x.i,j=x.j,from=x.transitHouse,to=x.natalHouse;
  const fixed=c.net.byPlanet[j].find(a=>a.i===i||a.j===i)||c.net.byPlanet[j][0];
  const ruler=R[x.zb],house=c.h.house(c.n[ruler]);
  const sign=Z[x.za][0];
- say(planet(i)+' traverse la maison '+from+' en '+sign+'. '+cap(natalName(j))+' occupe la maison '+to+' en '+Z[x.zb][0]+'. '+geometry(x));
+ say('Depuis la maison '+from+' en '+sign+', '+subj(i)+' forme '+indefinite[x.k]+' avec '+natalName(j)+' en '+Z[x.zb][0]+', en maison '+to+'. '+geometry(x));
+ const stake=circumstances[to-1];
+ const act=[
+  'signer une décision au nom des autres','prendre le relais auprès d’un proche',
+  'rédiger les termes d’un accord','fixer le prix d’un travail',
+  'interrompre une tâche devenue trop lourde','accepter une invitation à transmettre son expérience',
+  'tenir un engagement de longue durée','changer une règle sans attendre la prochaine échéance',
+  'tenir une promesse dont les termes restent flous','reprendre la main sur un budget partagé'
+ ][i];
+ const angle=[
+  'la question de la reconnaissance','le besoin de repos','le poids des mots choisis',
+  'la valeur du lien','la marge de refus','le champ des possibles','la durée de l’engagement',
+  'la liberté de changer d’avis','la part de confiance accordée sans garantie','le contrôle des ressources'
+ ][j];
+ const frame=[
+  'Quand il faut '+act+', '+angle+' devient indissociable d’un enjeu de la maison '+to+', '+stake+'.',
+  'Pour '+act+', les deux parties mesurent-elles de la même façon '+angle+' ? Leur désaccord peut porter sur '+stake+'.',
+  'Dès qu’il faut '+act+', il devient difficile de séparer deux questions qui réclament des arbitrages différents, '+angle+' et '+stake+'.',
+  'Un accord tacite sur '+angle+' peut suffire pour '+act+'. Cet accord préserve-t-il aussi '+stake+' ?',
+  'Pour '+act+', un accord sur un premier point, '+angle+', peut en débloquer un second, '+stake+'.',
+  'S’il faut '+act+', qui prend en charge les ajustements que réclame '+angle+' ? Le coût peut se mesurer à ce qui se perd en chemin, par exemple '+stake+'.'
+ ][x.k];
  say(byHouse[to-1]);
+ say(frame);
  if(fixed){
   const k=fixed.i===j?fixed.j:fixed.i;
-  const compare=fixed.k===x.k?'Le transit reprend le même type d’aspect que le lien natal.':'La géométrie du transit diffère du lien natal. Le passage actuel forme '+indefinite[x.k]+', là où le thème comporte '+indefinite[fixed.k]+'.';
+  const compare=fixed.k===x.k?
+   (k===i?'Les mêmes astres reprennent aujourd’hui le même angle, mais seule la position natale '+gen(j)+' reste fixe.':planet(i)+' reprend ainsi, en transit, l’angle que formait '+subj(k)+' à la naissance.') :
+   ['La conjonction actuelle concentre la décision sur un seul point, là où le lien natal engageait aussi la possibilité de ',
+    'Avec l’opposition actuelle, une autre partie peut désormais revendiquer le droit de ',
+    'Le carré actuel met à l’épreuve les moyens dont tu disposes pour ',
+    'Le trigone actuel facilite le recours à des appuis déjà mobilisés pour ',
+    'Le sextile actuel ouvre une piste de coopération pour ',
+    'Le quinconce actuel rend plus sensible le travail supplémentaire nécessaire pour '][x.k]+purposes[k]+'.';
   say(cap(natalName(j))+' est déjà en relation avec '+subj(k)+' par '+indefinite[fixed.k]+' à '+sadimCycles.fmt(fixed.error)+'° d’orbe. '+compare+' La maison '+c.h.house(c.n[k])+' intervient également à travers '+axis[c.h.house(c.n[k])-1]+'.');
  }
  const role=R[x.za],z=Math.floor(x.pos[role]/30);
@@ -593,7 +640,7 @@ function transitStudy(x,c,say){
 function movingReading(b,x,c,type,long){
  const natal=type==='personal',say=t=>prose(b,c,t);
  const m=x.m,instant=x.time??c.t,live=x.pos;
- if(natal&&long){transitStudy(x,c,say);return}
+ if(natal&&long){transitStudy(b,x,c,say);return}
  const t=timing(x,natal);
  if(natal){
   const h=x.transitHouse,n=x.natalHouse,i=x.i,j=x.j;
@@ -611,12 +658,12 @@ function movingReading(b,x,c,type,long){
    const reading=['les deux fonctions se mobilisent ensemble','les deux positions ne disposent pas des mêmes moyens de négociation','une décision prise d’un côté oblige à revoir les moyens de l’autre','les habitudes acquises peuvent aussi perpétuer un rapport inégal','une entente suppose une initiative de part ou d’autre','une adaptation est demandée sans que son coût soit toujours reconnu'][y.k];
    say(echo+'À la naissance, '+subj(j)+' '+relation+' '+gen(k)+' en maison '+c.h.house(c.n[k])+'. Dans cette configuration, '+reading+'. '+questionsByHouse[c.h.house(c.n[k])-1]);
   }
-  say(j===r?cap(natalName(j))+' est en domicile.':planet(r)+' gouverne le signe '+gen(j)+' dans le thème natal. Sa position en maison '+hr+' ramène la discussion vers '+axis[hr-1]+'.');
+  const role=r===i?planet(i)+', qui effectue ce transit,':planet(r);
+  say(j===r?cap(natalName(j))+' est en domicile.':role+' gouverne le signe '+gen(j)+' dans ton thème. La maison '+hr+', où se trouve '+subj(r)+' à la naissance, renseigne sur '+axis[hr-1]+'.');
   const moving=computeAspects(live,5).find(z=>z.i===i||z.j===i);
   if(moving){
    const co=sadimCycles.motion(moving,live,live.map((_,k)=>sadimVelocity(instant,k)));
-   const k=moving.i===i?moving.j:moving.i;
-   say('Au même moment dans le ciel, '+subj(i)+' forme '+indefinite[moving.k]+ ' avec '+subj(k)+'. '+cap(fullAspect(moving))+' '+relativeMotion({m:co})+' dans le ciel de la journée.');
+   say('Au même moment dans le ciel, '+fullAspect(moving)+' '+relativeMotion({m:co})+'.');
   }
  }else collectiveReading(x,c,long,say);
 }
@@ -683,7 +730,7 @@ function natalRich(b,x,c){
  if(l!==r&&l===x.j&&r===x.i)p(chain+' Chacune des deux planètes occupe le domicile de l’autre. Cette réception mutuelle rend leurs moyens d’action interdépendants, même lorsque leurs intérêts divergent.');
  else if(key==='13'&&l===4&&r===6&&left===6&&right===8)p('Mars, maître du Scorpion, rejoint Vénus en maison 6. Saturne, maître du Capricorne, se trouve en maison 8. Derrière la question de savoir qui prend soin de qui, une autre se dessine. Qui fournit le temps, qui engage ses ressources et qui se sent ensuite en dette ?');
  else {
-  const reading=fresh(chain)+' '+(fresh(link)||'');
+  const reading=fresh(chain)+' '+(l===r?'':fresh(link));
   if(reading.trim())p(reading.trim());
  }
  const near=synthesis(x,c,p);
