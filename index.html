@@ -1280,4 +1280,29 @@ body #profileDialog::backdrop{background:#17182255!important;backdrop-filter:blu
 #profileDialog #profileForm :is([hidden],#profileChart,#profilePlaceHint:empty,#profileStatus:empty),#profileForm:not(:has(#profileList option:nth-child(2))) :is(label:has(#profileList),#profileNew,#profileDelete),#profileForm:has(#profileList option:first-child:checked) #profileDelete{display:none!important}
 @media(max-width:360px){#profileDialog #profileForm .profile-row:has(#profileDate){grid-template-columns:1fr}}
 </style>
+<style id="sadim-pearl">
+body .sadim-delineation .daily-essay .sadim-aspect-mast>.daily-symbols.sadim-calligraphic{
+ color:#fffefa!important;gap:clamp(13px,4vw,24px)!important;
+ padding:12px 0!important;overflow:visible!important;
+ filter:drop-shadow(0 0 2px #ffffffe0) drop-shadow(0 0 6px #ffffff99) drop-shadow(0 0 13px #ffffff55)!important;
+}
+body .sadim-delineation .daily-essay .sadim-calligraphic svg{
+ width:clamp(44px,13vw,64px);height:auto;aspect-ratio:1;opacity:1!important
+}
+body .sadim-delineation .daily-essay .sadim-calligraphic svg:nth-child(2){width:clamp(38px,11vw,56px);height:auto;opacity:1!important}
+body .sadim-delineation .daily-essay .sadim-calligraphic svg .sadim-ink{stroke-width:.86;stroke-linejoin:miter}
+@keyframes sadimPearl{0%,100%{stroke-opacity:.78}50%{stroke-opacity:1}}
+@media(prefers-reduced-motion:no-preference){
+ body .sadim-delineation .sadim-calligraphic .sadim-ink{animation:sadimPearl 12s ease-in-out infinite}
+}
+body #somaPanel #somaDailySky .sadim-delineation.sadim-mode-natal section.daily-essay{
+ background:radial-gradient(ellipse 80% 180px at 95% 245px,#aeb6c443,transparent),radial-gradient(ellipse 85% 200px at 0 50px,#abb4c337,transparent),linear-gradient(150deg,#252936de,#434a59d9 420px,#303644bf)!important;
+ color:#faf9f7!important;border:0!important;padding:clamp(16px,4vw,34px)!important
+}
+body .sadim-mode-natal .daily-essay :is(p,h3,blockquote,figcaption,summary,small,.sadim-natal-orb){color:#faf9f7!important}
+body .sadim-mode-natal .daily-essay .natal-critical-quote{border:0!important;background:none!important;margin:10px auto 6px!important}
+body .sadim-mode-natal .daily-essay .natal-critical-quote a{color:#e3e4ea!important}
+body .sadim-mode-natal .daily-essay .sadim-aspect-mast>h3{font-size:clamp(1.28rem,4vw,1.72rem)!important;letter-spacing:.025em!important}
+body .sadim-mode-natal .daily-essay .sadim-natal-orb{letter-spacing:.045em;opacity:.85!important}
+</style>
 </body></html>
