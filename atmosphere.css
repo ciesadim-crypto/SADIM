@@ -1,84 +1,144 @@
-@font-face{font-family:DM;src:url(fonts/dm-sans-latin-wght-normal.woff2);font-weight:100 900;font-display:swap}
-@font-face{font-family:Fraunces;src:url(fonts/fraunces-latin-wght-normal.woff2);font-weight:100 900;font-display:swap}
-@font-face{font-family:Fraunces;src:url(fonts/fraunces-latin-wght-italic.woff2);font-style:italic;font-weight:100 900;font-display:swap}
-@font-face{font-family:NaskhUI;src:url(fonts/noto-sans-arabic-arabic-wght-normal.woff2);font-weight:100 900;font-display:swap}
-/* Important declarations in this layer take priority over legacy inline sheets. */
-@layer atmosphere {
-:root{--ink:#f1f6ff;--mist:#c2d7f3;--edge:#badcff38;--pane:linear-gradient(125deg,#779de125,#4972af12),#0819378a;--glass-line:var(--edge)!important;--ui-glass:#658cd321!important;--sadim-display:Fraunces,NaskhUI,serif!important;--sadim-arabic:NaskhUI,sans-serif!important;--sans:DM,NaskhUI,system-ui,sans-serif;color-scheme:dark}
-html,body{background-color:#06122a!important}
-body{background:radial-gradient(ellipse at 8% 25%,#245c9a80,transparent 55%),radial-gradient(ellipse at 88% 65%,#434fa55e,transparent 57%),linear-gradient(145deg,#0a1c39,#071630 65%,#0f2146) fixed!important;background-attachment:fixed!important}
-body,body :where(*:not(svg,svg *)){font-family:var(--sans)!important;color:var(--ink)!important}
-body :is(h1,h2,h3,h4,h5,h6,blockquote,.section-title,.card-title){font-family:var(--sadim-display)!important;font-weight:365!important;line-height:1.25!important;letter-spacing:.012em!important;text-align:center!important;text-wrap:balance}
-body h1{font-size:clamp(2.25rem,6vw,3.5rem)!important;letter-spacing:.2em!important;text-shadow:0 0 26px #92cfff88!important}
-body main>h1::before{font-family:NaskhUI!important;opacity:.18!important}
-body h2{font-size:clamp(1.45rem,3.5vw,2rem)!important}
-body h3{font-size:clamp(1.18rem,3vw,1.55rem)!important}
-body h4,body blockquote{font-size:clamp(1.08rem,2.4vw,1.32rem)!important;line-height:1.55!important}
-body :is(small,label,figcaption,.sadim-natal-orb,.kicker,.eyebrow,footer){color:var(--mist)!important;font-weight:450!important;line-height:1.5!important}
-body a{color:#b8e2ff!important;text-underline-offset:3px}
-body :is(button,input,select,textarea,summary){font:500 .9rem/1.4 var(--sans)!important;letter-spacing:.015em!important}
-body :is(button,input,select,textarea):not(#profileClose){background-color:#648fd01a!important;border:1px solid var(--edge)!important;border-radius:13px!important;box-shadow:inset 0 1px #ffffff0a!important}
-body :is(input,select,textarea){background:#071935a6!important;padding:9px!important;max-width:100%;box-sizing:border-box}
-body option{background:#102749!important}
-body :is(button,summary){cursor:pointer;transition:background-color .25s,box-shadow .25s,border-color .25s}
-body button:not(#profileClose){background-image:linear-gradient(145deg,#cce7ff0c,transparent)!important}
-body :is(button[aria-pressed=true],button[aria-expanded=true],button.primary,#profileSave,button:hover):not(:disabled){border-color:#b0d9ff91!important;background-color:#467ac35c!important;box-shadow:0 0 20px #5aafff26,inset 0 0 18px #82bfff22!important}
-body button:disabled{opacity:.55}
-body :focus-visible{outline:2px solid #addfff!important;outline-offset:3px}
-body :is(dialog,#studioTimer,#somaTimer){background:radial-gradient(ellipse at 80% 0,#4165a96b,transparent 60%),#071933eb!important;backdrop-filter:blur(22px)!important;border:1px solid var(--edge)!important;border-radius:22px!important;box-shadow:0 18px 70px #010b235e!important}
-dialog::backdrop{background:#03112c9c!important;backdrop-filter:blur(10px)!important}
-body :is(.daily-essay,.actioncard,.soma-card,.personal-transit,.daily-lunar,#poly,#single,#astroBridge,#visualScore,.compose-guide,.natal-grid,.bridge-heading,.editor-heading,.compose-head,.daily-head){
- background:var(--pane)!important;border:1px solid var(--edge)!important;border-radius:19px!important;box-shadow:inset 0 1px #ffffff09!important}
-body :is(.daily-essay,.personal-transit,.soma-card,.actioncard){padding:clamp(15px,3vw,30px)!important;margin:18px auto!important;box-sizing:border-box;max-width:100%}
-body :is(#somaPanel,#composePanel,.daily-editorial,.soma-modes,#workspaceNav,.langbar){background:transparent!important;box-shadow:none!important}
-body details{border-radius:14px!important;background:#0d244858!important;border:1px solid var(--edge)!important;padding:10px 14px!important;margin-block:12px!important;min-width:0}
-body summary{padding:5px 0!important;color:#dceeff!important;background:transparent!important;text-align:start!important;text-transform:none!important}
-body details[open]>summary{margin-bottom:12px;border-bottom:1px solid var(--edge);padding-bottom:12px!important}
-body :is(.daily-essay,.daily-editorial,.personal-transit,details,.compose-guide,.soma-card) p{font-size:clamp(1rem,1.9vw,1.075rem)!important;line-height:1.75!important;text-align:start!important;max-width:65ch!important;margin:1em auto!important;overflow-wrap:anywhere}
-body .daily-essay .sadim-aspect-mast>h3{text-shadow:0 2px 6px #03112c,0 0 14px #03112c!important}
-body .natal-opening .natal-critical-quote{padding-block:14px!important}
-body .natal-opening .natal-critical-quote :is(blockquote,figcaption,a){text-align:center!important}
-body .natal-opening .natal-critical-quote a{font-size:.8rem!important}
-body :is(#profileDialog,#dailyWelcome) :is(label,p,small,summary,button,input,select){color:var(--ink)!important}
-body #profileDialog #profileForm input{color-scheme:dark!important}
-body #profileDialog #profileForm button#profileDelete{color:#ffc5cc!important}
-body :is(.mode-label,.langbar button){font-size:.78rem!important;letter-spacing:.08em!important}
-body :is(#clock,#somaTimerClock,.compose-clock){font-variant-numeric:tabular-nums}
-body :lang(ar){letter-spacing:normal!important}
-@media(max-width:480px){body :is(.mode-label,.langbar button){font-size:.69rem!important;letter-spacing:.03em!important}body :is(button,summary){font-size:.82rem!important}body :is(input,select,textarea){font-size:16px!important}}
+@font-face{font-family:Inter;src:url(fonts/inter.woff2) format("woff2");font-weight:100 900;font-display:swap}
+@font-face{font-family:Tajawal;src:url(fonts/tajawal.woff2) format("woff2");font-display:swap}
+@layer atmosphere{
+:root{
+ --ink:#f2f5f8;--mist:#cad3df;--sans:Inter,Tajawal,system-ui,sans-serif;
+ --sadim-display:var(--sans)!important;--sadim-arabic:Tajawal,sans-serif!important;
+ --veil:linear-gradient(155deg,#e2efff1b,#dceaff06 60%),#15202d63;
+ --metal:linear-gradient(165deg,#f4f9ff32,#becfe311 62%,#e4f2ff1f);
+ --light:inset 0 1px 0 #f5faff52,inset 0 -1px 0 #cee6ff16,0 8px 26px #03091329;
+ --glass-line:transparent!important;--ui-glass:#cddfff0c!important;
+ color-scheme:dark
+}
+html,body{background:#101822!important}
+body{background:radial-gradient(ellipse 84% 43% at 18% 3%,#6176876b,transparent),radial-gradient(ellipse 75% 45% at 96% 58%,#647a9180,transparent),linear-gradient(152deg,#1c2936,#101925 60%,#233342) fixed!important;background-attachment:fixed!important;min-height:100dvh}
+body::before,body::after{content:"";position:fixed;inset:-15%;z-index:0;pointer-events:none;filter:blur(28px);transform:rotate(-21deg)}
+body::before{background:radial-gradient(ellipse 46% 12% at 25% 27%,#c6e4ff24,transparent),radial-gradient(ellipse 32% 24% at 65% 34%,#8395af42,transparent),radial-gradient(ellipse 54% 17% at 65% 79%,#b2d5f122,transparent)}
+body::after{background:radial-gradient(ellipse 60% 24% at 64% 5%,transparent 62%,#d6efff20 73%,transparent 85%),radial-gradient(ellipse 58% 25% at 44% 78%,transparent 64%,#bedcff1f 72%,transparent 86%)}
+main,footer{position:relative;z-index:1}
+body:not(.projection) main{max-width:880px!important;padding:clamp(14px,4vw,36px)!important;margin:auto!important;box-sizing:border-box}
+body,body :where(*:not(svg,svg *)),body :where(input,button,select,textarea)::placeholder{font-family:var(--sans)!important;color:var(--ink)!important;font-style:normal!important}
+body{font-weight:390!important;-webkit-font-smoothing:antialiased}
+body :is(h1,h2,h3,h4,h5,h6,.section-title,.card-title,figcaption,summary,label,small,.soma-heading,.daily-head,.compose-head){text-align:center!important;text-wrap:balance;line-height:1.35!important;font-weight:440!important;letter-spacing:-.018em!important;text-transform:none!important;text-shadow:none!important}
+body h1{font-size:clamp(2rem,5.6vw,3.2rem)!important;font-weight:255!important;letter-spacing:.29em!important;padding-inline-start:.29em!important;margin-block:30px 12px!important;text-shadow:0 0 28px #cbe4ff55!important}
+body main>h1::before{font-family:Tajawal!important;opacity:.1!important;font-size:1.85em!important;font-weight:400!important}
+body h2{font-size:clamp(1.45rem,3vw,2rem)!important;font-weight:345!important;margin-block:1.1em .85em!important}
+body h3{font-size:clamp(1.16rem,2.5vw,1.52rem)!important;font-weight:395!important}
+body :is(h4,h5,h6){font-size:1.04rem!important}
+body :is(small,label,figcaption,footer,.kicker,.eyebrow,.sadim-natal-orb){font-size:.82rem!important;letter-spacing:.015em!important;color:var(--mist)!important}
+body :is(p,li,.fragment,.soma-reading,.soma-instruction,.compose-guide,.coach-example){text-align:justify!important;text-align-last:center!important;hyphens:auto;overflow-wrap:anywhere;line-height:1.72!important;font-weight:390!important;letter-spacing:-.008em!important;word-spacing:normal!important}
+body :is(.daily-editorial,.daily-essay,.atlas,.soma-card,details,.personal-transit,.compose-guide) p{font-size:clamp(1rem,1.7vw,1.075rem)!important;max-width:62ch!important;margin:1.25em auto!important}
+body :is([role=status],.daily-essay .natal-critical-quote *,blockquote,.sadim-lunar-maxim *,summary,.soma-step-head,.soma-aspectname,.compose-clock,#dailyHello){text-align:center!important;text-align-last:center!important}
+body blockquote{font-weight:325!important;letter-spacing:-.013em!important;font-size:clamp(1.08rem,2.2vw,1.3rem)!important;line-height:1.55!important}
+body a{color:#dceaf8!important;text-decoration-color:#b8cadd88;text-underline-offset:4px}
+body :is(button,input,select,textarea,summary){font:435 .91rem/1.32 var(--sans)!important;letter-spacing:-.008em!important;text-transform:none!important;text-align:center!important;border:none!important;box-sizing:border-box}
+body :is(button,input,select,textarea):not(.score-clip,.visual-bar){border-radius:22px!important;background:#e2efff12!important;box-shadow:none!important;backdrop-filter:none!important}
+body :is(input,select,textarea){max-width:100%;min-width:0!important;padding:11px!important;font-size:16px!important;text-align-last:center!important;min-height:44px;color-scheme:dark!important}
+body option{background:#263441!important}
+body button:not(.score-clip,.visual-bar){min-height:43px!important;transition:background-color .24s,opacity .24s}
+body :is(button[aria-pressed=true],button[aria-expanded=true],button.primary,#profileSave):not(:disabled){background:linear-gradient(155deg,#f6f9fc,#bac9d6)!important;color:#132230!important;box-shadow:var(--light)!important}
+body :is(button[aria-pressed=true],button.primary,#profileSave) .mode-label{color:inherit!important}
+body button:disabled{opacity:.52}
+body :focus-visible{outline:2px solid #cae7ff!important;outline-offset:3px}
+body :is(.langbar,#somaPanel,#composePanel,#poly,#single,.daily-editorial,.daily-essay,.daily-lunar,.sadim-lunar,.daily-head,.daily-scroll,.daily-grid,.soma-heading,.compose-head,.bridge-heading,.editor-heading,.daily-grid section,.natal-critical-quote,.sadim-lunar-maxim,.soma-steps,.soma-steps li,.soma-core,.soma-instruction,.soma-reading,.soma-anatomy,.soma-pole,.coach-example,.compose-guide,.visual-motif,.mobile-card-nav,summary){
+ background:transparent!important;border:0!important;box-shadow:none!important;backdrop-filter:none!important}
+body :is(.daily-essay,.personal-transit,.reading-card,.soma-card,.atlas,.actioncard,.natal-grid,#astroBridge,#visualScore){margin:22px auto!important;box-sizing:border-box;max-width:100%;border:0!important;padding:clamp(14px,3vw,30px)!important;border-radius:26px!important;background:var(--veil)!important;box-shadow:none!important}
+body :is(.daily-essay,.daily-grid section) :is(section,.soma-card,.atlas,.daily-essay){background:transparent!important;padding-inline:0!important}
+body :is(details,details.utility){border:0!important;border-radius:20px!important;box-shadow:none!important;background:#d6e9ff0d!important;padding:0 14px!important;margin:10px auto!important}
+body details details{background:transparent!important;padding:0!important}
+body details[open]{padding-bottom:14px!important}
+body summary{list-style:none!important;display:flex!important;align-items:center;justify-content:center;gap:10px;min-height:46px!important;padding:10px 0!important;cursor:pointer}
+body summary::-webkit-details-marker{display:none}
+body summary::after{content:""!important;display:inline-block;width:6px;height:6px;flex:none;border-inline-end:1px solid;border-bottom:1px solid;transform:rotate(45deg);opacity:.7}
+body details[open]>summary::after{transform:rotate(225deg)}
+body :is(#workspaceNav,.soma-modes,#modeButtons,#dailyWelcomeOpen,#studioTimerToggle,.mobile-card-nav):not([hidden],.workspace-off){
+ border:0!important;box-shadow:var(--light)!important;background:var(--metal)!important;border-radius:999px!important;backdrop-filter:blur(22px) saturate(120%)!important;-webkit-backdrop-filter:blur(22px) saturate(120%)!important
+}
+body :is(#workspaceNav,.soma-modes,#modeButtons):not([hidden],.workspace-off){
+ display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:2px!important;padding:4px!important;margin:14px auto!important;max-width:570px!important;width:100%!important;box-sizing:border-box
+}
+body #modeButtons:not([hidden],.workspace-off){grid-template-columns:repeat(5,minmax(0,1fr))!important}
+body :is(#workspaceNav,.soma-modes,#modeButtons)>button{
+ position:relative!important;grid-column:auto!important;margin:0!important;padding:0 1px!important;border-radius:999px!important;max-width:none!important;width:100%!important;min-width:0!important;font-size:clamp(.65rem,2.7vw,.8rem)!important;letter-spacing:.045em!important;white-space:nowrap!important;overflow:visible!important
+}
+body :is(#workspaceNav,.soma-modes,#modeButtons)>button:not([aria-pressed=true]){background:transparent!important;box-shadow:none!important;color:#f1f5fa!important}
+body :is(.mode-label,.langbar button){font-size:inherit!important;font-weight:510!important;letter-spacing:.05em!important;white-space:nowrap!important;color:inherit!important}
+body :is(#workspaceNav,#modeButtons,.soma-modes)>button::before,body :is(#workspaceNav,#modeButtons,.soma-modes)>button::after,body :is(#workspaceNav,#modeButtons,.soma-modes,#dailyWelcomeOpen) .stellar-particle,body #dailyWelcomeOpen::after,body #dailyWelcomeOpen>.sadim-button-stars{display:none!important}
+body #dailyWelcomeOpen{display:block!important;width:fit-content!important;max-width:100%;padding:0 24px!important;margin:20px auto!important;min-height:42px!important;font-size:.74rem!important;letter-spacing:.09em!important}
+body #dailyWelcomeOpen::before{opacity:.23!important}
+body .langbar button[data-lang]{font-size:11px!important;padding:0!important;width:29px!important;min-height:32px!important;white-space:nowrap!important;letter-spacing:0!important}
+body .langbar button[data-lang]:not([aria-pressed=true]){background:none!important}
+body .langbar .consultation-settings select{font-size:12px!important;padding-inline:4px!important;min-height:35px!important;height:35px!important}
+body :is(#profileToggle,#profileClose,#dailyClose){border-radius:50%!important;min-height:40px!important;width:40px!important;height:40px!important;padding:0!important;font-size:1.2rem!important}
+body :is(#somaBirthFields,.natal-grid):not([hidden],.workspace-off){display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:14px!important;margin:24px auto!important;max-width:570px!important}
+body :is(#somaBirthFields,.natal-grid) label{display:grid;gap:6px;min-width:0}
+body :is(dialog,#studioTimer,#somaTimer){
+ color:var(--ink)!important;border:0!important;box-shadow:var(--light),0 30px 90px #0209157a!important;border-radius:30px!important;background:linear-gradient(150deg,#c5d6e62b,transparent 45%),#14202edb!important;backdrop-filter:blur(36px) saturate(120%)!important;-webkit-backdrop-filter:blur(36px) saturate(120%)!important}
+dialog::backdrop{background:#050e1e70!important;backdrop-filter:blur(7px)!important}
+body #profileForm h2{margin:0!important;font-size:1.46rem!important;text-align:center!important}
+body #profileForm .profile-row:first-child{display:grid!important;grid-template-columns:1fr auto 1fr!important;align-items:center}
+body #profileForm .profile-row:first-child h2{grid-column:2}
+body #profileClose{justify-self:end!important;max-width:40px!important}
+body #profileDelete{color:#ffc5c3!important}
+body .daily-essay .sadim-aspect-mast>h3{text-shadow:0 1px 6px #111e2c,0 0 11px #0b1626!important;font-weight:420!important}
+body .daily-essay .sadim-aspect-mast>.sadim-calligraphic{opacity:.32!important;filter:drop-shadow(0 0 7px #dcefffad)!important;gap:clamp(16px,5vw,36px)!important}
+body .sadim-calligraphic .sadim-ink{animation:none!important;stroke:none!important}
+body .sadim-calligraphic svg{width:clamp(50px,15vw,68px)!important}
+body .sadim-calligraphic svg:nth-child(2){width:clamp(30px,8vw,42px)!important}
+body .natal-critical-quote a{font-size:.78rem!important}
+body :is(.sadim-natal-orb,#clock,.compose-clock){font-variant-numeric:tabular-nums}
+body :lang(ar){letter-spacing:0!important}
+@keyframes silverLight{0%,100%{fill-opacity:.75}50%{fill-opacity:1}}
+@media(prefers-reduced-motion:no-preference){body .sadim-calligraphic svg .sadim-ink{animation:silverLight 12s ease-in-out infinite!important}}
+@media(max-width:640px){
+ body dialog[open]:is(#dailyWelcome,#profileDialog){position:fixed!important;inset:auto 0 0!important;transform:none!important;width:100%!important;max-width:100%!important;max-height:92dvh!important;margin:0!important;border-radius:29px 29px 0 0!important;padding:16px 18px max(20px,env(safe-area-inset-bottom))!important;box-sizing:border-box!important}
+ body dialog[open]::before{content:"";display:block;height:4px;width:38px;border-radius:4px;background:#dae6f473;margin:0 auto 12px}
+ body #dailyWelcome .daily-scroll{padding:0!important;min-height:0!important}
+ body .daily-essay{padding:18px 15px!important}
+ body :is(.daily-essay,.daily-editorial,.soma-card) p{font-size:.98rem!important}
+ body #modeButtons .mode-label{font-size:clamp(.56rem,2.4vw,.7rem)!important;letter-spacing:.025em!important}
+}
+@media(hover:hover){body button:not([aria-pressed=true],:disabled):hover{background-color:#e2f3ff27!important}}
+@media(prefers-reduced-transparency:reduce){body :is(dialog,#workspaceNav,#modeButtons,.soma-modes,.daily-essay){background:#253443!important}}
 }
 @layer atmosphere{
-body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;background:radial-gradient(ellipse 58% 32% at 16% 18%,#68c4ff27,transparent),radial-gradient(ellipse 48% 42% at 92% 64%,#7597ff32,transparent),radial-gradient(ellipse 45% 18% at 15% 84%,#488ef529,transparent);filter:blur(22px)}
-body main,body footer{position:relative;z-index:1}
-body :is(.daily-essay,.soma-card,.reading-card,.visual-motif,.atlas,.actioncard,.compose-guide,.coach-example,.soma-pole,.soma-steps li,.daily-grid section,.daily-scroll,#astroBridge,#visualScore,.natal-grid){background:radial-gradient(ellipse at 90% 0%,#96ccff16,transparent 55%),var(--pane)!important;border-color:var(--edge)!important}
-body :is(#poly,#single,#somaPanel,#composePanel){border:0!important;background:transparent!important}
-body :is(.compose-head,.editor-heading,.bridge-heading,.natal-grid,#astroBridge,.compose-guide,#visualScore){padding:14px!important;margin-block:14px!important;box-sizing:border-box}
-body :is(.daily-head,.daily-scroll,.daily-grid){background:transparent!important}
-body :is(#workspaceNav,.soma-modes,#modeButtons){gap:9px!important;margin-block:12px!important}
-body :is(.langbar select,.langbar button){padding:4px!important;line-height:1.15!important;font-size:.77rem!important}
-body :is(.soma-heading,.soma-step-head,.soma-core,.soma-reading,.soma-instruction,.soma-steps,.coach-diagram,.soma-anatomy,.daily-lunar,.natal-exercise,.reading-tech){background-color:#102c5244!important;border-color:var(--edge)!important}
-body :is(.soma-steps li,.soma-pole,.coach-example,.reading-card,.visual-motif,.atlas){border-radius:15px!important}
-body .daily-essay :is(.natal-critical-quote,.sadim-lunar-maxim){background:transparent!important}
-body :is(#profileDialog,#studioTimer) button{font-family:var(--sans)!important}
-body #profileDialog #profileClose{background:transparent!important;border:0!important;font-size:1.3rem!important}
-body footer{color:#c2d7f3!important}
-body .daily-essay p{hyphens:auto}
-body .daily-essay .reading-tech p{font-size:.96rem!important;color:#d3e5fa!important}
-body .daily-essay .natal-critical-quote figcaption{font-weight:550!important}
-body .daily-essay .natal-critical-quote blockquote{font-style:italic!important}
-body :is(#dailyWelcome,#profileDialog) :is(.daily-nav,.daily-top,.profile-row){background:transparent!important}
+body :is(.sadim-button-stars,.mode-nebula,.aspect-dust,.daily-nebula,.daily-essay>.stellar-nebula){display:none!important}
+body .sadim-aspect-mast>svg:not(.sadim-ink){display:none!important}
+body :is(.soma-modes,#modeButtons,#workspaceNav) button{transition:none!important;animation:none!important;text-shadow:none!important;filter:none!important;transform:none!important;opacity:1!important;overflow:hidden!important}
+body .soma-modes button:not([aria-pressed=true]),body #modeButtons button:not([aria-pressed=true]),body #workspaceNav button:not([aria-pressed=true]){color:#f3f8ff!important}
+body .soma-modes button[aria-pressed=true],body #modeButtons button[aria-pressed=true],body #workspaceNav button[aria-pressed=true]{color:#152333!important}
+body .soma-modes button{font-size:clamp(.71rem,3vw,.83rem)!important}
+body :is(#dailyWelcomeOpen,.daily-head,.daily-scroll,.daily-grid,.sadim-lunar,.soma-heading,.natal-opening,.soma-card,.daily-essay,.daily-essay section,.reading-card,.atlas) :is(hr){display:none!important}
+body .daily-essay .sadim-aspect-mast>.daily-symbols.sadim-calligraphic{opacity:.36!important}
+body .daily-essay .sadim-aspect-mast>.daily-symbols.sadim-calligraphic svg{max-height:76px!important}
+body .daily-essay p,body .daily-editorial p{hyphenate-limit-chars:6 3 3;text-wrap:pretty}
+body .daily-essay :is(.sadim-natal-orb,.natal-critical-quote){margin-inline:auto!important}
+body #dailyWelcome .daily-head{padding:8px 0 16px!important;margin:0!important;border:none!important}
+body #dailyWelcome .daily-head h2{margin:5px auto!important}
+body #dailyWelcome .daily-head small{letter-spacing:.12em!important;font-size:.7rem!important}
+body :is(.daily-essay,.soma-heading,.soma-instruction,.soma-pole,.soma-card,.natal-opening,.soma-core,.soma-steps,.soma-steps li,.soma-reading,.compose-head,.bridge-heading,.editor-heading,.daily-scroll) > :is(h2,h3,h4,header,summary){border:0!important;background:transparent!important}
+body .daily-essay .natal-exercise,body .daily-essay .reading-tech{background:#d8ecff0b!important}
+body .langbar button[data-lang]{font-size:11.5px!important;font-weight:535!important}
+body #profileToggle{overflow:hidden!important}
+body #profileForm label{gap:8px!important}
+body #profileForm input,body #profileForm select{width:100%!important;box-sizing:border-box}
+body .langbar .consultation-settings select{border:0!important;background-color:#ebf5ff12!important}
+body #studioTimerDock #studioTimerToggle{font-size:14px!important;font-variant-numeric:tabular-nums}
+body :is(#somaTimer,#studioTimer) button{font-size:.9rem!important}
+body .compose-guide,body #composePanel :is(.visual-motif,.reading-card){padding:16px!important;box-sizing:border-box}
+body .soma-steps li{margin-block:15px!important}
+body .daily-essay details[open] p{font-size:.94rem!important}
+@media (max-width:370px){
+ body #somaBirthFields:not([hidden]){grid-template-columns:1fr!important}
+ body :is(.soma-modes,#workspaceNav) .mode-label{font-size:.63rem!important}
+ body .langbar button[data-lang]{width:25px!important}
+}
+@media (prefers-reduced-motion:no-preference){
+ dialog[open]{animation:sadimSheetIn .28s cubic-bezier(.22,.72,.3,1) both!important}
+ @keyframes sadimSheetIn{from{opacity:0;translate:0 30px}to{opacity:1;translate:0 0}}
+}
 }
 @layer atmosphere{
-body .langbar button{white-space:nowrap!important;word-break:normal!important;letter-spacing:0!important;padding:2px!important;min-width:26px!important}
-body :is(.soma-modes,#modeButtons,#workspaceNav)>button{min-width:0!important;margin:0!important;box-sizing:border-box;flex:1 1 0!important;padding-inline:3px!important;white-space:nowrap}
-body :is(.soma-modes,#workspaceNav):not([hidden],.workspace-off){display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important}
-body #modeButtons:not([hidden],.workspace-off){display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important}
-body :is(.soma-modes,#modeButtons,#workspaceNav)>button{width:100%!important;grid-column:auto!important;max-width:none!important}
-body .sadim-lunar{background:var(--pane)!important;border-radius:18px!important;border:1px solid var(--edge)!important}
-@media(max-width:480px){
- body #modeButtons:not([hidden],.workspace-off){grid-template-columns:repeat(6,minmax(0,1fr))!important}
- body #modeButtons>button{grid-column:span 2!important}
- body #modeButtons>button:nth-child(4){grid-column:2/span 2!important}
-}
-body :is(.soma-modes,#modeButtons,#workspaceNav).workspace-off{display:none!important}
+body.projection main>:not(#poly),body.projection footer,body #dailyWelcomeOpen:is(.workspace-off,[hidden]){display:none!important}
+body #studioTimerDock #studioTimer[hidden]{display:none!important}
 }

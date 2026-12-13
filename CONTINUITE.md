@@ -4,7 +4,7 @@ Le dépôt ciesadim-crypto/SADIM contient la PWA publique [SADIM](https://ciesad
 
 ## Charte visuelle
 
-Le fichier atmosphere.css contient les règles communes dans la couche atmosphere. Les styles historiques restent dans index.html. Privilégier les variables communes pour toute évolution. Fraunces 365 pour les titres et citations, DM Sans pour le texte et les commandes, Noto Sans Arabic pour l’arabe. Les fichiers locaux et leurs licences sont dans fonts/. Fond bleu nuit #06122a, lumière #f1f6ff, légendes #c2d7f3, surfaces bleues translucides et liserés #badcff38. Rayons de 13 à 14 px pour commandes et menus, 19 à 22 px pour cartes et fenêtres. Lecture sur 65 caractères environ, interligne 1,75. Garder la navigation clavier, la réduction des animations et le sens de lecture arabe.
+Le fichier atmosphere.css contient les règles communes dans la couche atmosphere. Les styles historiques restent dans index.html. Privilégier les variables communes pour toute évolution. Depuis la v20, utiliser Inter pour tout le texte latin et Tajawal pour l’arabe, sans empattement ni italique. Glyphes planétaires adaptés de Noto Sans Symbols. Licences dans fonts/. Fond graphite #101822, reflets acier et lumière #f2f5f8. Réserver le verre aux commandes, aux sélecteurs et aux panneaux mobiles. Le texte reste aéré, justifié, dernière ligne centrée. Titres et citations centrés. Éviter les cadres imbriqués et les superpositions de traits. Garder la navigation clavier, la réduction des animations et le sens de lecture arabe.
 
 ## Lecture et mouvement
 
