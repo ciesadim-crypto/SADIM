@@ -140,6 +140,24 @@ function angleReading(x){
  'Le quinconce déplace l’effort par petites corrections entre '+a+' et '+b+'. Une organisation peut paraître stable aussi longtemps que quelqu’un s’adapte en silence.'
  ][x.k];
 }
+function synthesis(x,v,edges,house,rulers,velocity,N,A,F,H){
+ const norm=a=>((a%360)+360)%360, signed=a=>norm(a+180)-180;
+ const order=[1,2,3,0,4,5,6,7,8,9], fast=order.indexOf(x.i)<order.indexOf(x.j)?x.i:x.j,slow=fast===x.i?x.j:x.i;
+ const phase=norm(v[fast]-v[slow]), speed=velocity(fast)-velocity(slow), angle=A[x.k][1], delta=Math.abs(signed(v[x.i]-v[x.j]));
+ const change=Math.abs(Math.abs(signed(v[x.i]-v[x.j]+(velocity(x.i)-velocity(x.j))/1440))-angle)-Math.abs(delta-angle);
+ const state=Math.abs(change)<1e-8?'quasi stationnaire':change<0?'appliquant':'séparant';
+ const phaseText=phase<180?'croissante':'décroissante';
+ const related=edges.filter(y=>!(y.i===x.i&&y.j===x.j||y.i===x.j&&y.j===x.i)&&[y.i,y.j].some(i=>i===x.i||i===x.j)).sort((a,b)=>a.error-b.error);
+ const lines=[];
+ lines.push('Dans le cycle géocentrique en longitude '+N[fast]+'–'+N[slow]+', la phase est '+phaseText+' ('+phase.toFixed(2).replace('.',',')+'° depuis la conjonction dans le sens zodiacal). Le contact est '+state+'. '+(speed<0?'Le mouvement relatif revient actuellement vers les degrés précédents : la phase zodiacale ne suffit donc pas à établir la chronologie des passages.':'La différence des vitesses est positive à cet instant.'));
+ const meanings=['concentre','polarise','met en tension','facilite la circulation entre','rend possible un échange entre','demande un ajustement entre'];
+ const third=y=>[y.i,y.j].find(i=>i!==x.i&&i!==x.j);
+ if(related.length){const y=related[0], shared=[y.i,y.j].find(i=>i===x.i||i===x.j),j=third(y);if(j!==undefined)lines.push('Le contact '+N[y.i]+' '+A[y.k][0].toLowerCase()+' '+N[y.j]+' modifie cette lecture : '+N[shared]+' doit aussi composer avec '+F[j]+', dans le domaine de '+H[house(j)-1]+'. Ce second aspect '+meanings[y.k]+' '+F[shared]+' et '+F[j]+'.');}
+ const ri=rulers[Math.floor(v[x.i]/30)],rj=rulers[Math.floor(v[x.j]/30)];
+ if(ri===rj)lines.push('Les deux fonctions dépendent du même dispositeur, '+N[ri]+'. Sa maison ('+house(ri)+') situe leurs ressources communes dans le domaine de '+H[house(ri)-1]+'.');
+ else if(ri===x.j&&rj===x.i)lines.push('La réception mutuelle par domicile relie les moyens des deux planètes sans annuler la nature de leur aspect.');
+ return lines;
+}
 function natalRich(b,x,c){
  const ha=c.h.house(c.n[x.i]),hb=c.h.house(c.n[x.j]),scene=h=>scenes[h-1];
  const key=pair(x),p=t=>add(b,'p',t);
@@ -208,6 +226,8 @@ function natalRich(b,x,c){
   const reading=fresh(chain)+' '+(fresh(link)||fresh(questions[right-1]));
   if(reading.trim())p(reading.trim());
  }
+ const natalTime=profileUTC(c.p); const network=c.natalNetwork||(c.natalNetwork=computeAspects(c.n,5));
+ for(const line of synthesis(x,c.n,network,home,R,i=>sadimVelocity(natalTime,i),N,A,F,H))p(line);
  const tech=add(b,'details','','reading-tech');add(tech,'summary','Maîtrises, dignités et aspects liés');
  for(const [i,z] of [[x.i,x.za],[x.j,x.zb]]){
   const ruler=R[z],hs=c.ruled(i),d=dignity(i,z).label;
