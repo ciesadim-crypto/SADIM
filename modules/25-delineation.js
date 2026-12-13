@@ -147,11 +147,38 @@ function natalRich(b,x,c){
  };
  if(special[signature])p(special[signature]);
  else{
-  const place=(i,z,h)=>planet(i)+' en '+Z[z][0]+', en maison '+h+', '+signs[z]+'.';
-  p(x.za===x.zb&&ha===hb?'En '+Z[x.za][0]+', ces deux planètes se rencontrent en maison '+ha+'. Leur terrain commun est très concret. Pense à ce que représente pour toi '+scene(ha)+'.':place(x.i,x.za,ha)+' '+place(x.j,x.zb,hb));
-  p(angleReading(x));
-  if(ha!==hb)p(['Le point de départ pourrait être '+scene(ha)+'. Suis le fil jusqu’à une autre scène, celle que dessine '+scene(hb)+'.','Pour lire la maison '+ha+' à partir de la maison '+hb+', rapproche deux expériences de ta vie quotidienne, '+scene(ha)+' et '+scene(hb)+'.','D’un côté, '+scene(ha)+'. De l’autre, '+scene(hb)+'.'][x.k%3]+' '+questions[hb-1]);
-  else p(questions[ha-1]);
+  // Lieu concret d'expression : une scène commune, plutôt que l'empilement de deux portraits planétaires.
+  const source=scene(ha),destination=scene(hb);
+  const terrains=[
+   'Une scène suffit parfois à rendre cette configuration lisible : ',
+   'Observe ce qui se passe dans ',
+   'La tension n’est pas abstraite : elle peut se rencontrer dans '
+  ];
+  const commun=ha===hb;
+  if(commun){
+   p('En '+Z[x.za][0]+(x.za===x.zb?'':' et '+Z[x.zb][0])+', '+N[x.i]+' et '+N[x.j]+' se rencontrent autour de '+source+'. '+[
+    'Lorsque les deux fonctions interviennent au même endroit, il devient difficile de savoir laquelle conduit le geste et laquelle lui prête ses moyens.',
+    'La maison commune ne les rend pas identiques : ce que l’une réclame peut contredire ce que l’autre cherche à préserver.',
+    'Le désaccord peut se jouer à l’intérieur d’une seule décision, sans adversaire désigné.',
+    'Leur accord apparent mérite aussi d’être interrogé : qui bénéficie réellement de la facilité du geste ?',
+    'Leur rencontre exige un lieu où la possibilité d’agir puisse être discutée plutôt que supposée.'
+   ][x.k]+' '+questions[ha-1]);
+  }else{
+   const liaison=[
+    'Quand un même engagement réclame ces deux ressources, quelle part de chacune peux-tu encore distinguer ?',
+    'Ce qui semble être une opposition de caractères peut aussi être une répartition inégale du droit de décider.',
+    'Entre ces deux lieux, les contraintes sont parfois matérielles : temps, espace, argent ou disponibilité. Qui en supporte le coût ?',
+    'Une aisance dans un domaine peut masquer le travail nécessaire dans l’autre. Qui rend cette circulation possible ?',
+    'La possibilité de coopérer ne signifie pas qu’un accord existe déjà. Quelle négociation serait nécessaire ?'
+   ][x.k];
+   p('Deux scènes se répondent : '+source+' et '+destination+'. '+liaison+' '+questions[hb-1]);
+  }
+  // La modalité de l’aspect et le style des signes restent des facteurs distincts.
+  const passage=angleReading(x);
+  const style=x.za===x.zb
+   ? 'Leur signe commun, '+Z[x.za][0]+', '+signs[x.za]+'.'
+   : N[x.i]+' en '+Z[x.za][0]+' '+signs[x.za]+', tandis que '+N[x.j]+' en '+Z[x.zb][0]+' '+signs[x.zb]+'.';
+  p(passage+' '+style);
  }
  const l=R[x.za],r=R[x.zb],home=i=>c.h.house(c.n[i]);
  if(l===r&&!special[signature])p(planet(l)+' gouverne '+(x.za===x.zb?'ce signe':'ces deux signes')+'. En maison '+home(l)+', '+(l===1?'elle':'cette planète')+' ramène la question vers un point précis de ton expérience, '+scene(home(l))+'.');
