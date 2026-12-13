@@ -17,3 +17,5 @@ Les lectures françaises sont dans modules/25-delineation.js. Chaque duo a une e
 ## Livraison
 
 Pour chaque version, modifier le nom du cache dans service-worker.js, le pied de page dans index.html et synchroniser les URL des ressources versionnées dans ces deux fichiers. Inclure les nouveaux fichiers utiles dans ASSETS. Conserver l’origine, le manifeste, les clés sadim-profiles-v1 et sadim-active-profile, IndexedDB, l’export et l’import. Ne jamais demander de supprimer les données du site. Tester à 390 et 1280 px avec un profil fictif, la navigation entre espaces, la lecture natale et le rechargement hors ligne. Si la conversation ne donne pas accès en écriture à GitHub, fournir un correctif applicable et signaler clairement ce qui reste à publier.
+
+En v23, vérifier les lectures sur plusieurs profils indépendants. Les exemples propres à une configuration dépendent des positions calculées et jamais de l’identité du profil. Tester aussi les autres combinaisons de signes, maisons et maîtrises.

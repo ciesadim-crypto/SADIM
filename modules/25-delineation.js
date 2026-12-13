@@ -173,17 +173,40 @@ function natalRich(b,x,c){
  '78':'Un horaire dit flexible peut laisser à l’employeur seul le choix de le modifier. Dans la suspension d’un geste, les genoux restent fléchis. L’attente aussi mobilise de la force.',
  '37':'Deux personnes peuvent convenir de se retrouver à la sortie du travail. Celle qui ignore à quelle heure elle sera libérée risque de passer pour la moins engagée. Les genoux déjà tournés vers la porte, elle attend encore qu’on la relève.'
  };
+ const used=b.parentNode;
+ const fresh=t=>used.textContent.includes(t)?'':t;
+ const situations=[
+ 'À l’entrée d’un lieu, certaines personnes passent sans ralentir quand d’autres doivent expliquer leur présence.',
+ 'Une heure facturée peut en cacher deux autres, consacrées au trajet et à la préparation.',
+ 'Dans une famille, la personne qui traduit une lettre décide parfois de ce qui sera transmis aux autres.',
+ 'Le nom qui figure sur le bail ne dit pas toujours qui fait vivre la maison.',
+ 'Pour qu’une personne dispose d’un soir libre, une autre assure parfois la garde des enfants.',
+ 'Une pause inscrite au règlement reste théorique si personne ne peut prendre le relais.',
+ 'Le droit de rompre un accord pèse différemment selon les moyens dont chacun dispose pour partir.',
+ 'Une signature suffit pour se porter garant. La dette peut survivre des années à la relation.',
+ 'Un diplôme reconnu de ce côté de la frontière peut perdre toute valeur de l’autre côté.',
+ 'La personne qui présente un résultat en public reçoit souvent le crédit du travail de toute une équipe.',
+ 'Fixer une réunion en pleine journée sélectionne déjà les voix qui participeront au vote.',
+ 'La même porte fermée peut protéger un moment de solitude ou tenir quelqu’un à l’écart des décisions.'
+ ];
+ const place=(i,z,h)=>planet(i)+' en '+Z[z][0]+', en maison '+h+', '+signs[z]+'.';
+ const houses=ha===hb?'Leur terrain commun est '+scene(ha)+'.':'Les maisons '+ha+' et '+hb+' mettent en rapport '+scene(ha)+' et '+scene(hb)+'.';
  if(special[signature]){
   p(special[signature]);p(close[key]);
  }else{
-  p(planet(x.i)+' en '+Z[x.za][0]+' et '+planet(x.j).replace(/^L([ae]) /,'l$1 ')+' en '+Z[x.zb][0]+(ha===hb?' se rencontrent en maison '+ha+'. Leur terrain commun est celui de '+scene(ha)+'.':' relient les maisons '+ha+' et '+hb+'. Dans ce passage, '+scene(ha)+' peut modifier '+scene(hb)+'.'));
-  p(angleReading(x));
+  p(place(x.i,x.za,ha)+' '+(x.za===x.zb?planet(x.j)+' partage ce rythme'+(ha===hb?' dans la même maison.':' en maison '+hb+'.'):place(x.j,x.zb,hb))+' '+fresh(houses));
+  p((fresh(situations[hb-1])||fresh(situations[ha-1])||fresh(questions[hb-1]))+' '+angleReading(x));
  }
- if(l!==r&&l===x.j&&r===x.i)p('Chaque planète occupe le domicile de l’autre. Cette réception mutuelle rend leurs moyens d’action interdépendants, même lorsque leurs intérêts divergent.');
- else if(key==='13'&&l===4&&r===6&&home(l)===6&&home(r)===8)p('Mars, maître du Scorpion, rejoint Vénus en maison 6. Saturne, maître du Capricorne, se trouve en maison 8. Derrière la question de savoir qui prend soin de qui, une autre se dessine. Qui fournit le temps, qui engage ses ressources et qui se sent ensuite en dette ?');
- else if(!special[signature]){
-  const ruler=l===r?planet(l)+' gouverne '+(x.za===x.zb?'ce signe':'les deux signes'):planet(l)+' gouverne le premier signe et '+planet(r).replace(/^L([ae]) /,'l$1 ')+' le second';
-  p(ruler+'. '+(home(l)===home(r)?'La maison '+home(l)+' concentre l’enjeu autour d’une même question, '+stakes[home(l)-1]+'.':'De la maison '+home(l)+' à la maison '+home(r)+', '+stakes[home(l)-1]+' peut dépendre directement de '+stakes[home(r)-1]+'.'));
+ const left=home(l),right=home(r);
+ const subject=z=>['du Bélier','du Taureau','des Gémeaux','du Cancer','du Lion','de la Vierge','de la Balance','du Scorpion','du Sagittaire','du Capricorne','du Verseau','des Poissons'][z];
+ const route=(i,z,h)=>planet(i)+(i===1?', maîtresse ':', maître ')+subject(z)+', occupe la maison '+h+'.';
+ const chain=l===r?planet(l)+' gouverne '+(x.za===x.zb?'ce signe':'ces deux signes')+' depuis la maison '+left+'.':route(l,x.za,left)+' '+route(r,x.zb,right);
+ const link=left===right?'La question qui revient est celle de '+stakes[left-1]+'.':stakes[left-1].replace(/^./,c=>c.toUpperCase())+' peut dépendre de '+stakes[right-1]+'.';
+ if(l!==r&&l===x.j&&r===x.i)p(chain+' Chacune des deux planètes occupe le domicile de l’autre. Cette réception mutuelle rend leurs moyens d’action interdépendants, même lorsque leurs intérêts divergent.');
+ else if(key==='13'&&l===4&&r===6&&left===6&&right===8)p('Mars, maître du Scorpion, rejoint Vénus en maison 6. Saturne, maître du Capricorne, se trouve en maison 8. Derrière la question de savoir qui prend soin de qui, une autre se dessine. Qui fournit le temps, qui engage ses ressources et qui se sent ensuite en dette ?');
+ else {
+  const reading=fresh(chain)+' '+(fresh(link)||fresh(questions[right-1]));
+  if(reading.trim())p(reading.trim());
  }
  const tech=add(b,'details','','reading-tech');add(tech,'summary','Maîtrises, dignités et aspects liés');
  for(const [i,z] of [[x.i,x.za],[x.j,x.zb]]){
