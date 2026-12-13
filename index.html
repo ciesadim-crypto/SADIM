@@ -1106,7 +1106,7 @@ main>h1::before{content:"سديم";position:absolute;inset:0;display:flex;align-
 <script data-module="soma-sticky" src="modules/11-soma-sticky.js"></script>
 
 
-<dialog id="profileDialog"><form id="profileForm" novalidate=""><div class="profile-row"><h2>PROFIL</h2><button aria-label="Retour" id="profileClose" type="button">←</button></div><label>Profils enregistrés<select id="profileList"></select></label><label>Prénom<input id="profileName" maxlength="80" required=""/></label><div class="profile-row"><label>Date de naissance<input id="profileDate" max="2099-12-31" min="1900-01-01" required="" type="date"/></label><label>Heure de naissance<input id="profileTime" required="" type="time"/></label></div><label>Ville<input id="profileCity" list="birthCities" required=""/></label><input hidden="" id="profileLat" step="any" type="number"/><input hidden="" id="profileLon" step="any" type="number"/><select aria-label="Choisir la ville exacte" hidden="" id="profileCityResults"></select><small id="profilePlaceHint">Sélectionnez la ville de naissance.</small><output id="profileChart"></output><select hidden="" id="profileZone"></select><div class="profile-row"><button id="profileSave" type="button">Enregistrer</button><button id="profileNew" type="button">Nouveau</button><button id="profileDelete" type="button">Supprimer</button></div><p aria-live="polite" id="profileStatus" role="status" style="min-height:1.5em;overflow-wrap:anywhere"></p></form></dialog>
+<dialog id="profileDialog"><form id="profileForm" novalidate=""><div class="profile-row"><h2>Naissance</h2><button aria-label="Retour" id="profileClose" type="button">×</button></div><label>Profils enregistrés<select id="profileList"></select></label><label>Prénom<input id="profileName" maxlength="80" required=""/></label><div class="profile-row"><label>Date<input id="profileDate" max="2099-12-31" min="1900-01-01" required="" type="date"/></label><label>Heure<input id="profileTime" required="" type="time"/></label></div><label>Ville de naissance<input id="profileCity" list="birthCities" required=""/></label><input hidden="" id="profileLat" step="any" type="number"/><input hidden="" id="profileLon" step="any" type="number"/><select aria-label="Choisir la ville exacte" hidden="" id="profileCityResults"></select><small id="profilePlaceHint"></small><output id="profileChart"></output><select hidden="" id="profileZone"></select><div class="profile-row"><button id="profileSave" type="button">Enregistrer</button><button id="profileNew" type="button">Nouveau</button><button id="profileDelete" type="button">Supprimer</button></div><p aria-live="polite" id="profileStatus" role="status" style="min-height:1.5em;overflow-wrap:anywhere"></p></form></dialog>
 <script data-module="profiles-transits" src="modules/12-profiles-transits.js"></script>
 
 
@@ -1232,4 +1232,52 @@ main .natal-critical-quote blockquote,main blockquote{font-family:var(--sadim-di
 main>h1::before{font-family:var(--sadim-arabic)!important;letter-spacing:0!important;line-height:1.8!important}
 html[lang="ar"] main :is(h1,h2,h3,h4,h5,h6,.subtitle,.section-title,.card-title,.eyebrow,.kicker,summary,[role="heading"]),main [lang="ar"]{font-family:var(--sadim-arabic)!important;letter-spacing:0!important;line-height:1.9}
 html[lang="ar"] main blockquote{font-family:Amiri,"Noto Naskh Arabic",serif!important}
-</style></body></html>
+</style><style id="sadim-ink-edition">
+#profileDialog #profileForm details{border:0!important;border-top:1px solid #dedad2!important;background:none!important;padding:12px 0 0!important;margin:0!important}
+#profileDialog #profileForm summary{font:500 13px Manrope,sans-serif!important;color:#655e56!important;text-align:center;cursor:pointer}
+#profileDialog #profileForm .profile-backup-actions{display:grid!important;grid-template-columns:1fr 1fr;margin:8px 0}
+
+body:not(:has(#studioToggle[aria-pressed="true"])),body:has(#natal[aria-pressed="true"]),body:has(dialog[open]){
+  & #studioTimerDock{display:none!important}
+}
+body .sadim-delineation .daily-essay .sadim-aspect-mast{
+ display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:10px!important;
+ height:auto!important;min-height:0!important;background:none!important;padding:18px 0!important;overflow:visible!important
+}
+body .sadim-delineation .sadim-aspect-mast:is(div)::before,body .sadim-delineation .sadim-aspect-mast:is(div)::after,
+body .sadim-delineation .sadim-aspect-mast .aspect-dust{display:none!important}
+body .sadim-delineation .daily-essay .sadim-aspect-mast>.daily-symbols.sadim-calligraphic{
+ position:static!important;transform:none!important;width:auto!important;height:auto!important;gap:18px!important;
+ opacity:1!important;color:inherit!important;animation:none!important;mix-blend-mode:normal!important
+}
+body .sadim-delineation .sadim-calligraphic svg{
+ width:34px;height:34px;animation:none!important;filter:none!important;opacity:.94!important
+}
+body .sadim-delineation .sadim-calligraphic svg:nth-child(2){width:20px;height:20px;opacity:.74!important}
+body .sadim-delineation .sadim-calligraphic svg .sadim-ink{filter:none;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}
+body .sadim-delineation .daily-essay .sadim-aspect-mast>h3{margin:0!important;position:static!important;text-shadow:none!important;font-family:var(--sadim-display)!important}
+body #profileDialog{
+ box-sizing:border-box;width:min(430px,94vw)!important;max-height:92dvh!important;padding:clamp(18px,5vw,32px)!important;
+ color:#302f30!important;background:#f8f6f1!important;border:1px solid #ffffff88!important;border-radius:22px!important;
+ box-shadow:0 24px 85px #12142545!important
+}
+body #profileDialog::backdrop{background:#17182255!important;backdrop-filter:blur(10px)}
+#profileDialog #profileForm{display:grid!important;grid-template-columns:minmax(0,1fr);gap:15px!important;color:inherit!important}
+#profileDialog #profileForm h2{font:500 31px/1.1 var(--sadim-display)!important;letter-spacing:0!important;text-transform:none!important;color:inherit!important}
+#profileDialog #profileForm label{display:grid;gap:5px;min-width:0;text-align:start!important;color:#55514c!important;font:500 13px/1.35 Manrope,sans-serif!important;letter-spacing:0!important;text-transform:none!important}
+#profileDialog #profileForm :is(input,select):not([hidden]){
+ min-width:0!important;max-width:100%;width:100%;height:44px!important;padding:6px 10px!important;font:400 16px Manrope,sans-serif!important;
+ background:#fffefa!important;color:#262425!important;border:1px solid #ddd7ce!important;border-radius:9px!important;box-shadow:none!important;color-scheme:light
+}
+#profileDialog #profileForm :focus-visible{outline:2px solid #896a46!important;outline-offset:2px}
+#profileDialog #profileForm .profile-row:not(:first-child){display:grid!important;grid-template-columns:1fr 1fr;gap:10px}
+#profileDialog #profileForm #profileClose{flex:0 0 38px!important;width:38px!important;max-width:38px!important;height:38px!important;color:inherit!important;font-size:22px!important}
+#profileDialog #profileForm button:not(#profileClose){font:500 14px Manrope,sans-serif!important;letter-spacing:0!important;text-transform:none!important;box-shadow:none!important;border:none!important;background:transparent!important;color:#433f3b!important;border-radius:10px!important;padding:8px!important}
+#profileDialog #profileForm button#profileSave:not(#profileClose){grid-column:1/-1;background:#30302f!important;color:#fffefa!important;min-height:46px}
+#profileDialog #profileForm button#profileDelete:not(#profileClose){color:#8a4541!important}
+#profileDialog #profileForm button:hover{opacity:.8}
+#profileDialog #profileForm :is(small,p){font:400 13px/1.4 Manrope,sans-serif!important;color:#655e56!important;margin:0!important;min-height:0!important}
+#profileDialog #profileForm :is([hidden],#profileChart,#profilePlaceHint:empty,#profileStatus:empty),#profileForm:not(:has(#profileList option:nth-child(2))) :is(label:has(#profileList),#profileNew,#profileDelete),#profileForm:has(#profileList option:first-child:checked) #profileDelete{display:none!important}
+@media(max-width:360px){#profileDialog #profileForm .profile-row:has(#profileDate){grid-template-columns:1fr}}
+</style>
+</body></html>
