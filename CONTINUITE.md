@@ -31,3 +31,7 @@ Consulter [METHODE.md](METHODE.md) pour les conventions, les limites et la proc�
 ## V26 — Ciel collectif et transits personnels
 
 Les 45 scènes du ciel collectif illustrent des situations possibles. Leur lecture varie selon l’angle et la phase. Dans la vue des transits personnels, les dates d’exactitude sont attachées à chaque fiche et vérifiées par le test du navigateur. Les calculs, les clés des profils et les réglages de la v25 sont conservés.
+
+## V27 — Ouverture d’Aujourd’hui
+
+Les modules SOMA et Aujourd’hui attendent DOMContentLoaded pour rendre la première lecture. Ne pas réintroduire de délai fixe. Le profil actif peut être restauré pendant que les scripts sont encore en cours de chargement. Vérifier le changement de jour, la réouverture du volet et le chargement ralenti avec `python tests/startup.py`.
