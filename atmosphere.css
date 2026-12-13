@@ -250,4 +250,22 @@ body .sadim-calligraphic svg .sadim-ink{stroke-width:.88!important}
 body .daily-essay .sadim-aspect-mast>h3,body .light-title>:is(h3,h4,.aspectname,.soma-aspectname){font-weight:410!important;text-shadow:0 1px 3px #0d1829,0 0 6px #0d1829,0 0 12px #111e30!important}
 body .daily-essay .sadim-aspect-mast>h3{font-size:clamp(1.1rem,4.6vw,1.42rem)!important}
 body dialog[open]{background:linear-gradient(125deg,#93b7c630,#969ec529 50%,#a487b529),#101c31ba!important}
+
+/* Le disque reste dégagé du titre, y compris au zoom. */
+body .sadim-delineation .sadim-lunar>.sadim-moon-disc{
+ position:relative!important;inset:auto!important;transform:none!important;
+ margin:0 auto 6px!important;animation:none!important;display:block!important;
+}
+body .sadim-delineation .sadim-lunar>.sadim-moon-disc canvas{
+ filter:drop-shadow(0 0 5px #a6c4ff70)!important;
+}
+body .sadim-delineation .sadim-lunar>.sadim-moon-disc::before{
+ background:radial-gradient(ellipse,rgba(163,193,232,.22),transparent 67%)!important;
+}
+body .sadim-delineation .sadim-lunar p.day-synthesis{
+ padding:0!important;margin:1.1em auto!important;border:0!important;
+ text-align:justify!important;text-align-last:center!important;max-width:60ch;
+}
+body .reading-tech :is(p,small){overflow-wrap:anywhere!important;white-space:pre-line}
+body .reading-tech small{display:block;margin:.75rem auto}
 }

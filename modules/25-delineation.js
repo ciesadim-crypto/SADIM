@@ -1,7 +1,32 @@
 
 const SADIM_MIN=Date.UTC(1900,0,1), SADIM_MAX=Date.UTC(2100,0,1)-1;
 function sadimBound(t){return Math.max(SADIM_MIN,Math.min(SADIM_MAX,t))}
-function sadimCoefficients(t,i){natalPositions(t);const f=(t-birthEpoch)/86400000,j=Math.floor(f),at=k=>natalTable.getUint32((k*10+i)*4,true)/100000,b=at(j),near=v=>b+dailySigned(v-b),a=near(at(j-1)),c=near(at(j+1)),d=near(at(j+2));return [b,(c-a)/2,(2*a-5*b+4*c-d)/2,(3*(b-c)+d-a)/2];}
+// Hermite interpolation with five-point derivatives on unwrapped longitudes.
+// Cache a bounded number of UTC days, never profiles or presentation data.
+const sadimDay=(()=>{
+ const days=new Map();
+ return t=>{
+  if(!Number.isFinite(t)||t<SADIM_MIN||t>SADIM_MAX)throw Error('Éphémérides hors couverture (1900–2099 UTC).');
+  if(!natalTable)natalTable=new DataView(Uint8Array.from(atob(BIRTH_DATA),c=>c.charCodeAt(0)).buffer);
+  const j=Math.floor((t-birthEpoch)/86400000);
+  if(days.has(j))return days.get(j);
+  const row=Array.from({length:10},(_,i)=>{
+   const at=k=>natalTable.getUint32((k*10+i)*4,true)/100000;
+   const b=at(j),near=k=>b+dailySigned(at(k)-b);
+   const slope=k=>k<2||k+2>=natalTable.byteLength/40?(near(k+1)-near(k-1))/2:
+    (8*(near(k+1)-near(k-1))-(near(k+2)-near(k-2)))/12;
+   const d=near(j+1)-b,m=slope(j),n=slope(j+1);
+   return [b,m,3*d-2*m-n,m+n-2*d];
+  });
+  if(days.size>=256)days.delete(days.keys().next().value);
+  days.set(j,row);return row;
+ };
+})();
+function sadimCoefficients(t,i){return sadimDay(t)[i]}
+natalPositions=function(t){
+ const f=(t-birthEpoch)/86400000,u=f-Math.floor(f);
+ return sadimDay(t).map(([b,m,c,d])=>((b+u*(m+u*(c+u*d)))%360+360)%360);
+};
 function sadimVelocity(t,i){t=sadimBound(t);const f=(t-birthEpoch)/86400000,u=f-Math.floor(f),c=sadimCoefficients(t,i);return c[1]+2*c[2]*u+3*c[3]*u*u;}
 function sadimRoot(f,a,b){let v=f(a),w=f(b);if(v===0)return a;if(w===0)return b;if(v*w>0)throw Error('Racine non encadrée');for(let k=0;k<60&&b-a>1;k++){let m=(a+b)/2,q=f(m);if(v*q<=0)b=m;else{a=m;v=q}}return (a+b)/2;}
 function sadimCritical(a,b,i,j=null){const D=86400000,out=[];for(let day=Math.floor(a/D)*D;day<b;day+=D){const c=sadimCoefficients(sadimBound(day),i),d=j===null?[0,0,0,0]:sadimCoefficients(sadimBound(day),j),A=3*(c[3]-d[3]),B=2*(c[2]-d[2]),C=c[1]-d[1];let roots=[];if(Math.abs(A)<1e-14){if(Math.abs(B)>1e-14)roots=[-C/B]}else{const disc=B*B-4*A*C;if(disc>=0){const q=-.5*(B+(B>=0?1:-1)*Math.sqrt(disc));roots=q===0?[-B/(2*A)]:[q/A,C/q]}}for(const u of roots){const t=day+u*D;if(u>0&&u<1&&t>a&&t<b)out.push(t)}if(day>a)out.push(day)}return out.sort((a,b)=>a-b);}
@@ -14,18 +39,49 @@ const uniq=a=>[...new Set(a)], join=a=>a.join(' ; '), sep=(a,b)=>Math.abs(dailyS
 function ctx(t){let p=getActiveProfile(),v=natalPositions(t),n=p?natalPositions(profileUTC(p)):null,h=p?sadimHouses(profileUTC(p),p.lat,p.lon):null;let lord=-1;if(p){let age=sadimAge(p,t);if(age>=0)lord=R[(h.z+age)%12];}return {t,p,v,n,h,lord,r:h?R[h.z]:-1,ruled:i=>h?Array.from({length:12},(_,j)=>j+1).filter(j=>R[(h.z+j-1)%12]===i):[]}}
 function chain(i,v){let a=[];while(!a.includes(i)){a.push(i);i=R[Math.floor(v[i]/30)]}return {a,end:i}}
 function chainText(i,v){let c=chain(i,v);return c.a.map(j=>N[j]).join(' → ')+(c.end===c.a.at(-1)?' (domicile)':' → '+N[c.end]+' (boucle)')}
-function score(x,c,type){let d=rankAspect(x,5),s=[24,22,21,15,11][x.k]+(5-x.error)*6+(x.exact?22:0)+(x.applying?5:0)+d.da.weight+d.db.weight+(d.link?8:0);if(type==='personal')s+=(x.j===c.r?20:0)+(x.j===c.lord?18:0)+(x.i===c.lord?8:0)+(x.j<2?12:0)+(ang(x.natalHouse)?8:0)+(ang(x.transitHouse)?5:0)+(x.i>=5?8:0);return s}
-function collective(t,c){return dailyEvents(t).filter(x=>x.k<5).map(x=>({...x,applying:!x.exact&&Math.abs(sep(natalPositions(sadimBound(t+60000))[x.i],natalPositions(sadimBound(t+60000))[x.j])-A[x.k][1])<x.error})).sort((a,b)=>score(b,c,'sky')-score(a,c,'sky'))}
-function personal(t,c){if(!c.p)return [];let a=profileTransits(t).filter(x=>x.k<5);const [start,end]=consultationDay(t);for(let i=0;i<10;i++)for(let j=0;j<10;j++)for(let k=0;k<5;k++){let f=u=>sep(natalPositions(u)[i],c.n[j])-A[k][1]; // conjunction/opposition require signed longitude crossing
-for(let angle of k<2?[A[k][1]]:[A[k][1],-A[k][1]]){let g=u=>dailySigned(natalPositions(u)[i]-c.n[j]-angle);for(let lo=sadimBound(start);lo<Math.min(end,SADIM_MAX);lo+=3600000){let hi=sadimBound(Math.min(end,lo+3600000)),l=lo,r=hi,b=g(l),e=g(r);if(b*e>0||Math.abs(b-e)>30||b===e)continue;for(let z=0;z<20;z++){let m=(l+r)/2,d=g(m);if(b*d<=0)r=m;else{l=m;b=d}}let time=(l+r)/2;if(time>=end)continue;let v=natalPositions(time)[i],x={i,j,k,error:0,exact:true,time,za:Math.floor(v/30),zb:Math.floor(c.n[j]/30),transit:true,transitHouse:c.h.house(v),natalHouse:c.h.house(c.n[j])};a=a.filter(y=>!(y.i===i&&y.j===j&&y.k===k));a.push(x);}}}return a.sort((a,b)=>score(b,c,'personal')-score(a,c,'personal'))}
+function score(x,c,type){let d=rankAspect(x,5),s=[24,22,21,15,11,3][x.k]+(5-x.error)*6+(x.exact?22:0)+(x.applying?5:0)+d.da.weight+d.db.weight+(d.link?8:0);if(type==='personal')s+=(x.j===c.r?20:0)+(x.j===c.lord?18:0)+(x.i===c.lord?8:0)+(x.j<2?12:0)+(ang(x.natalHouse)?8:0)+(ang(x.transitHouse)?5:0)+(x.i>=5?8:0);return s}
+function collective(t,c){
+ return sadimCycles.dayContacts(t,consultationDay(t)).sort((a,b)=>score(b,c,'sky')-score(a,c,'sky'));
+}
+function personal(t,c){
+ if(!c.p)return [];
+ return sadimCycles.dayContacts(t,consultationDay(t),c.n,c.h).sort((a,b)=>score(b,c,'personal')-score(a,c,'personal'));
+}
 const topics=['la place que l’on occupe','les besoins de sécurité et de repos','la circulation de la parole','les liens affectifs et les ressources','la manière de prendre des initiatives','les possibilités d’apprentissage et de transmission','les obligations et les limites','la liberté de changer les règles','les aspirations et les incertitudes','la distribution du pouvoir'];
-const actions=['affirmer une direction sans confondre visibilité et autorité','écouter les besoins exprimés sans présumer de ceux des autres','vérifier ce qui a été compris avant de répondre','distinguer générosité, réciprocité et obligation','choisir un effort utile plutôt que réagir dans la précipitation','partager les ressources et les connaissances disponibles','examiner qui assume les responsabilités et à quelles conditions','laisser une place aux solutions inattendues','distinguer une aspiration de ce qui est réalisable','repérer les rapports de dépendance sans chercher à contrôler autrui'];
-const houses=['la manière de prendre position','la gestion de l’argent et des ressources','les échanges de proximité et les apprentissages','le foyer, la famille et les conditions de vie','la création, le désir et les loisirs','le travail quotidien et les habitudes','les relations et les engagements','les ressources partagées et les dépendances','les études, les voyages et les convictions','la vie professionnelle et les responsabilités publiques','les amitiés et les projets collectifs','le repos, le retrait et les activités discrètes'];
-const links=['se rejoignent et peuvent demander une attention commune','peuvent tirer dans des directions différentes','peuvent entrer en conflit lorsque les moyens disponibles sont limités','peuvent se soutenir sans effort supplémentaire important','offrent une occasion de coopération à condition de la saisir'];
 
 function phaseName(p){return ['Nouvelle Lune','Premier croissant','Premier quartier','Gibbeuse croissante','Pleine Lune','Gibbeuse décroissante','Dernier quartier','Dernier croissant'][Math.floor((p+22.5)%360/45)]}
-function moonDisc(p){const wrap=document.createElement('div');wrap.className='sadim-moon-disc';const canvas=document.createElement('canvas');canvas.width=canvas.height=160;canvas.setAttribute('aria-hidden','true');wrap.append(canvas);const g=canvas.getContext('2d'),im=g.createImageData(160,160),angle=p*Math.PI/180;for(let j=0;j<160;j++)for(let i=0;i<160;i++){let x=(i-79.5)/58,y=(j-79.5)/58,r=Math.hypot(x,y),k=(j*160+i)*4;if(r>1.35)continue;let halo=.12*Math.exp(-Math.pow(r/.83,2));let z=Math.sqrt(Math.max(0,1-r*r)),light=x*Math.sin(angle)-z*Math.cos(angle),edge=Math.max(0,Math.min(1,(1-r)*12)),lit=Math.max(0,Math.min(1,(light+.025)/.12));let mist=.82+.18*Math.sin(5*x+3*y+Math.sin(y*6));im.data[k]=183;im.data[k+1]=210;im.data[k+2]=249;im.data[k+3]=Math.round(255*Math.min(1,halo+edge*(.025+.72*lit*mist)));}g.putImageData(im,0,0);return wrap}
-function slowSpan(x,c,type){const t=x.time||c.t;let [a,b]=sadimSpan(t,x.i,x.j,x.k,type==='personal'?c.n:null),fmt=u=>new Intl.DateTimeFormat('fr-FR',{day:'numeric',month:'short',year:'numeric',timeZone:consultationZone()}).format(u);const box=document.createElement('div');box.className='sadim-transit-span sadim-timegraph';if(a===null||b===null){add(box,'small','Période active · orbe 5° : '+(a===null?'début hors couverture':fmt(a))+' — '+(b===null?'fin hors couverture':fmt(b)));return box}const duration=(b-a)/86400000;if(!Number.isFinite(duration)||duration<3)return null;const error=u=>{let v=natalPositions(u);return Math.abs(sep(v[x.i],type==='personal'?c.n[x.j]:v[x.j])-A[x.k][1])};// Smooth visual envelope: round the cusp at exactitude without changing transit dates.
+function moonDisc(p){const wrap=document.createElement('div');wrap.className='sadim-moon-disc';const canvas=document.createElement('canvas');canvas.width=canvas.height=160;canvas.setAttribute('aria-hidden','true');wrap.append(canvas);const g=canvas.getContext('2d'),im=g.createImageData(160,160),angle=p*Math.PI/180;for(let j=0;j<160;j++)for(let i=0;i<160;i++){let x=(i-79.5)/58,y=(j-79.5)/58,r=Math.hypot(x,y),k=(j*160+i)*4;if(r>1.35)continue;let halo=.12*Math.exp(-Math.pow(r/.83,2));let z=Math.sqrt(Math.max(0,1-r*r)),light=x*Math.sin(angle)-z*Math.cos(angle),edge=Math.max(0,Math.min(1,(1-r)*12)),lit=Math.max(0,Math.min(1,(light+.025)/.12));let mist=.82+.18*Math.sin(5*x+3*y+Math.sin(y*6));im.data[k]=183;im.data[k+1]=210;im.data[k+2]=249;im.data[k+3]=Math.round(255*Math.min(1,halo+edge*(.025+.72*lit*mist)));}g.putImageData(im,0,0);
+ g.save();g.beginPath();g.arc(79.5,79.5,58,0,2*Math.PI);
+ g.strokeStyle='rgba(201,223,255,0.65)';g.lineWidth=1.6;g.shadowColor='rgba(174,210,255,0.92)';g.shadowBlur=6;g.stroke();g.restore();return wrap}
+// Exact passages inside one continuous orb window. A station may interrupt
+// the approach, so neither a countdown nor a single exact hit is assumed.
+function passageWindow(x,c,type){
+ if(x.window)return x.window;
+ const fixed=type==='personal'?c.n:null;
+ const [a,b]=sadimSpan(x.time??c.t,x.i,x.j,x.k,fixed);
+ const angle=A[x.k][1],targets=x.k<2?[[angle,x.k]]:[[angle,x.k],[-angle,x.k]];
+ const hits=a===null||b===null?[]:sadimCycles.crossings(x.i,x.j,a,b,targets,fixed);
+ return x.window={a,b,hits};
+}
+function passageDates(x,c,type){
+ const {a,b,hits}=passageWindow(x,c,type);
+ if(a===null||b===null)return '';
+ const dates=hits.map(e=>new Intl.DateTimeFormat('fr-FR',{timeZone:consultationZone(),day:'numeric',month:'long',year:'numeric'}).format(e.time)+' à '+clock(e.time));
+ if(!dates.length)return 'Aucun passage exact dans cette fenêtre de cinq degrés';
+ return (hits.length===1?'Passage exact':'Passages exacts')+' · '+dates.join(' / ');
+}
+function priorityWindow(x,c){
+ if(x.i===1)return '';
+ const {a,b,hits}=passageWindow(x,c,'personal');
+ if(a===null||b===null)return '';
+ const date=t=>new Intl.DateTimeFormat('fr-FR',{timeZone:consultationZone(),day:'numeric',month:'long',year:'numeric'}).format(t);
+ const span='Du '+date(a)+' au '+date(b)+', '+subj(x.i)+' reste dans les cinq degrés d’orbe retenus pour cet aspect.';
+ if(!hits.length)return span+' Le mouvement apparent change de sens avant que le contact ne soit exact.';
+ if(hits.length===1)return span+' Le contact est exact le '+date(hits[0].time)+' à '+clock(hits[0].time)+' ('+consultationZone()+').';
+ const pass=hits.find(e=>e.time>=c.t);
+ return span+' Les changements de direction produisent '+hits.length+' passages exacts dans cet intervalle. '+(pass?'Le prochain a lieu le '+date(pass.time)+' à '+clock(pass.time)+'.':'Le dernier a eu lieu le '+date(hits.at(-1).time)+'.');
+}
+function slowSpan(x,c,type){const {a,b}=passageWindow(x,c,type),fmt=u=>new Intl.DateTimeFormat('fr-FR',{day:'numeric',month:'short',year:'numeric',timeZone:consultationZone()}).format(u);const box=document.createElement('div');box.className='sadim-transit-span sadim-timegraph';if(a===null||b===null){add(box,'small','Période active · orbe 5° : '+(a===null?'début hors couverture':fmt(a))+' — '+(b===null?'fin hors couverture':fmt(b)));return box}const duration=(b-a)/86400000;if(!Number.isFinite(duration)||duration<3)return null;const error=u=>{let v=natalPositions(u);return Math.abs(sep(v[x.i],type==='personal'?c.n[x.j]:v[x.j])-A[x.k][1])};// Smooth visual envelope: round the cusp at exactitude without changing transit dates.
 const value=u=>Math.max(0,1-error(u)/5);
 const times=Array.from({length:257},(_,i)=>a+(b-a)*i/256);
 const retro=u=>sadimVelocity(u,x.i)<0||(type!=='personal'&&sadimVelocity(u,x.j)<0);
@@ -49,7 +105,8 @@ box.innerHTML=`<svg viewBox="0 0 320 55" role="img" aria-label="Évolution de la
 
 const natalPractice=[['Coordination et différenciation','Assis ou debout, ouvrir doucement les deux mains ensemble, puis l’une après l’autre. Observer ce qui change lorsque les gestes cessent de coïncider.'],['Alternance et écoute','Déplacer doucement le poids d’un appui à l’autre, assis ou debout avec un soutien si nécessaire. Marquer une pause au centre avant chaque changement.'],['Effort et relâchement','Presser doucement les paumes l’une contre l’autre quelques secondes, puis relâcher. Garder une respiration naturelle et une pression confortable.'],['Continuité et variation','Dessiner de petits cercles avec les mains, puis modifier lentement leur rythme. Observer la différence entre une habitude et un choix.'],['Coordination et initiative','Alterner une ouverture des mains et un mouvement doux des avant-bras, puis les associer à un rythme confortable.'],['Ajustement et disponibilité','Modifier progressivement la position des mains et des avant-bras, avec des pauses pour trouver une amplitude confortable.']];
 const natalCriticalQuotes=SADIM_PHILOSOPHY; const quoteUsage=new WeakMap();
-function natalCriticalQuote(b,x,c){let used=quoteUsage.get(c);if(!used){used=new Set();quoteUsage.set(c,used)}const seed=JSON.stringify([c.n,x.i,x.j,x.k,x.za,x.zb]);const hash=i=>{let h=i+1;for(const ch of seed)h=Math.imul(h^ch.charCodeAt(0),16777619);return h>>>0};const ranked=natalCriticalQuotes.map((q,i)=>({q,i,score:3*q[4].filter(p=>p===x.i||p===x.j).length+2*Number(q[5].includes(x.k))})).sort((a,b)=>Number(used.has(a.i))-Number(used.has(b.i))||b.score-a.score||hash(a.i)-hash(b.i));const {q,i}=ranked[0];used.add(i);const fig=add(b,'figure','','natal-critical-quote');add(fig,'blockquote','« '+q[1]+' »');add(fig,'figcaption',q[0]);const a=add(fig,'a',q[2]);a.href=q[3];a.target='_blank';a.rel='noopener noreferrer';}
+function natalCriticalQuote(b,x,c){let used=quoteUsage.get(c);if(!used){used=new Set();quoteUsage.set(c,used)}const seed=JSON.stringify([c.n,x.i,x.j,x.k,x.za,x.zb]);const hash=i=>{let h=i+1;for(const ch of seed)h=Math.imul(h^ch.charCodeAt(0),16777619);return h>>>0};const ranked=natalCriticalQuotes.map((q,i)=>({q,i,score:3*q[4].filter(p=>p===x.i||p===x.j).length+2*Number(q[5].includes(x.k))})).sort((a,b)=>Number(used.has(a.i))-Number(used.has(b.i))||b.score-a.score||hash(a.i)-hash(b.i));const item=ranked.find(e=>!used.has(e.i));if(!item)return;
+const {q,i}=item;used.add(i);const fig=add(b,'figure','','natal-critical-quote');add(fig,'blockquote','« '+q[1]+' »');add(fig,'figcaption',q[0]);const a=add(fig,'a',q[2]);a.href=q[3];a.target='_blank';a.rel='noopener noreferrer';}
 // Chaque duo a son propre point de départ. Les retours concernent les transits.
 const duos={
 '00':'Un an après une décision importante, que reste-t-il du désir qui la portait ? Le retour solaire propose de choisir ce qui mérite une nouvelle année de ton attention.',
@@ -108,10 +165,7 @@ const duos={
 '89':'Les récits qu’une époque préfère oublier continuent de circuler dans les rêves, les œuvres et les silences familiaux. Leur retour change ce qu’il devient possible de nommer.',
 '99':'Relire une longue histoire de pouvoir demande de suivre ce qui se transmet malgré les changements de visage.'
 };
-const verbs=['prendre ta place','te sentir en sécurité','nommer ce qui arrive','choisir ce qui te plaît','passer à l’action','élargir ton horizon','tenir tes engagements','retrouver ta liberté','laisser une place au rêve','reprendre la main'];
 const scenes=['la première impression que tu donnes','la valeur que tu accordes à ton travail','une conversation avec un proche','la vie derrière la porte de chez toi','le plaisir de créer ou de séduire','la répartition des tâches au quotidien','un accord avec un partenaire','une dette ou une dépense partagée','une conviction mise à l’épreuve du voyage','la place que tu occupes en public','un projet porté à plusieurs','le temps que tu gardes à l’abri des regards'];
-const questions=['Que voudrais-tu laisser paraître avant même de parler ?','Quel prix accepterais-tu si tu comptais aussi le temps de préparation ?','À qui manque-t-il encore une information pour pouvoir répondre ?','Quelle règle de la maison garderais-tu si tu pouvais la choisir aujourd’hui ?','Que ferais-tu encore si personne ne devait voir le résultat ?','Quelle tâche pourrait changer de mains dès cette semaine ?','Quelle clause de votre accord chacun croit-il évidente ?','Que faudrait-il préciser pour que personne ne se sente redevable à vie ?','Quelle expérience pourrait te faire changer d’avis ?','Quelle responsabilité accepterais-tu si elle restait anonyme ?','Qui manque autour de la table quand les décisions se prennent ?','Dans quel silence retrouves-tu enfin ton propre rythme ?'];
-const signs=['cherche une réponse dans le premier geste','prend le temps de reconnaître ce qui tient','avance en comparant plusieurs versions d’une histoire','s’oriente à partir des traces laissées par le passé','a besoin de donner une forme visible à son élan','repère le détail qui change la qualité d’un geste','cherche la juste distance entre deux positions','reste sensible à ce qui se joue sous les apparences','met ses intuitions à l’épreuve d’un horizon plus vaste','mesure la solidité d’un choix à ce qu’il devient avec le temps','interroge les conventions du groupe','perçoit les nuances qui échappent aux distinctions trop nettes'];
 const planet=i=>['Le Soleil','La Lune'][i]||N[i];
 const pair=x=>[Math.min(x.i,x.j),Math.max(x.i,x.j)].join('');
 const stakes=[
@@ -127,40 +181,448 @@ const stakes=[
 'la distance entre le titre que l’on porte et le pouvoir de décider',
 'la manière dont un collectif distribue ses ressources',
 'les conditions dans lesquelles on peut se retirer ou se retrouver isolé'];
-const regions=['le visage','la gorge','les mains','la poitrine','le dos','le ventre','les lombaires','le bassin','les cuisses','les genoux','les chevilles','les pieds'];
-function angleReading(x){
- const a=regions[x.za],b=regions[x.zb];
- const image=a===b?'Un même foyer pour deux impulsions, '+a+'.':'Le mouvement passe entre '+a+' et '+b+'.';
+// Articles et contractions françaises. Le nom brut reste réservé aux intitulés.
+const subj=i=>['le Soleil','la Lune'][i]||N[i];
+const gen=i=>['du Soleil','de la Lune','de Mercure','de Vénus','de Mars','de Jupiter','de Saturne','d’Uranus','de Neptune','de Pluton'][i];
+const article=['la conjonction','l’opposition','le carré','le trigone','le sextile','le quinconce'];
+const indefinite=['une conjonction','une opposition','un carré','un trigone','un sextile','un quinconce'];
+const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
+const titleOf=x=>N[x.i]+' '+A[x.k][0].toLowerCase()+' '+N[x.j];
+const fullAspect=x=>article[x.k]+' entre '+subj(x.i)+' et '+subj(x.j);
+const purposes=['faire reconnaître sa contribution','préserver un lieu où se reposer','faire entendre sa version des faits','choisir ce qui mérite du temps ou de l’argent','s’opposer à une décision','donner accès à un savoir','faire respecter une limite','modifier les règles du jeu','donner forme à un imaginaire commun','reprendre le contrôle des ressources'];
+const thirdIssue=[
+ 'qui peut signer un travail collectif','qui prend le relais lorsque la fatigue s’installe','qui peut contester la version officielle','qui fixe la valeur d’un échange','qui a les moyens de refuser','qui a le droit de transmettre ce savoir','qui fixe les délais et qui en subit le coût','qui peut rompre un accord sans perdre ses ressources','quelles promesses restent impossibles à vérifier','qui conserve le pouvoir de décider dans l’ombre'
+];
+const signMethod=(i,z)=>planet(i)+' en '+Z[z][0]+' '+sadimSignReadings[i][z]+'.';
+const segmenter=typeof Intl.Segmenter==='function'?new Intl.Segmenter('fr',{granularity:'sentence'}):null;
+// One register per reading. Never modify a quote, a calculation or stored data.
+function prose(root,c,text,cls){
+ if(!text)return;
+ const segments=segmenter?Array.from(segmenter.segment(text),a=>a.segment):text.split(/(?<=[.!?])\s+/);
+ const lines=[];
+ for(const s of segments){
+  const line=s.trim().replace(/\s+/g,' '),key=line.toLocaleLowerCase('fr').replace(/[.!?]+$/,'');
+  if(!key||c.sentences.has(key))continue;
+  c.sentences.add(key);lines.push(line);
+ }
+ if(lines.length)return add(root,'p',lines.join(' '),cls);
+}
+function relativeMotion(x){
+ const m=x.m;
+ return m.state==='exact'?'atteint son degré exact':m.state==='appliquant'?'se précise':m.state==='séparant'?'perd en exactitude':'varie très peu';
+}
+function geometry(x){
+ const a=purposes[x.i],b=purposes[x.j];
+ if(x.i===x.j)return [
+  'Le retour remet en jeu la possibilité de '+a+'. Les conditions ont changé depuis le début du cycle.',
+  'À l’opposition, la possibilité de '+a+' se mesure aux exigences de la partie adverse.',
+  'Le carré met à l’épreuve les moyens choisis pour '+a+'.',
+  'Au trigone, il devient plus facile de '+a+', y compris par des voies déjà empruntées.',
+  'Le sextile offre une seconde voie pour '+a+'.',
+  'Le quinconce révèle le coût des adaptations nécessaires pour '+a+'.'
+ ][x.k];
  return [
- 'La conjonction concentre deux fonctions dans un même geste. Celui qui en donne le signal peut aussi en imposer le rythme. '+image,
- 'L’opposition met en regard deux positions. Si la même personne doit toujours céder du terrain, le compromis finit par se lire dans la posture. '+image,
- 'Dans le carré, deux directions se contrarient. Qui peut interrompre le mouvement et qui doit en absorber le choc ? '+image,
- 'Le trigone laisse circuler le mouvement entre '+a+' et '+b+'. Une aisance acquise très tôt peut sembler naturelle au point de faire oublier les appuis dont elle dépend.',
- 'Le sextile permet un relais entre '+a+' et '+b+'. Le partage de l’effort dépend d’une liberté très concrète, celle de pouvoir refuser son tour sans perdre sa place.',
- 'Le quinconce déplace l’effort par petites corrections entre '+a+' et '+b+'. Une organisation peut paraître stable aussi longtemps que quelqu’un s’adapte en silence.'
+  'Un même geste peut servir à '+a+' et à '+b+'. La difficulté apparaît si l’une de ces fins devient la condition de l’autre.',
+  'Dans une négociation, les rôles peuvent se répartir entre deux personnes. L’une cherche à '+a+', l’autre à '+b+'. Que se passe-t-il si aucune ne peut changer de place ?',
+  'Comment '+a+' quand il faut en même temps '+b+' ? Le conflit devient tangible dès que les deux exigences sollicitent le même temps ou le même budget.',
+  'La facilité avec laquelle on peut '+a+' pour ensuite '+b+' tient parfois à des appuis si familiers qu’ils passent inaperçus.',
+  'Les moyens engagés pour '+a+' peuvent aussi servir à '+b+'. Encore faut-il pouvoir négocier les conditions de cette coopération.',
+  'Les moyens employés pour '+a+' peuvent alourdir le travail nécessaire pour '+b+'. Sur qui retombe le supplément de travail ?'
  ][x.k];
 }
-function synthesis(x,v,edges,house,rulers,velocity,N,A,F,H){
- const norm=a=>((a%360)+360)%360, signed=a=>norm(a+180)-180;
- const order=[1,2,3,0,4,5,6,7,8,9], fast=order.indexOf(x.i)<order.indexOf(x.j)?x.i:x.j,slow=fast===x.i?x.j:x.i;
- const phase=norm(v[fast]-v[slow]), speed=velocity(fast)-velocity(slow), angle=A[x.k][1], delta=Math.abs(signed(v[x.i]-v[x.j]));
- const change=Math.abs(Math.abs(signed(v[x.i]-v[x.j]+(velocity(x.i)-velocity(x.j))/1440))-angle)-Math.abs(delta-angle);
- const state=Math.abs(change)<1e-8?'quasi stationnaire':change<0?'appliquant':'séparant';
- const phaseText=phase<180?'croissante':'décroissante';
- const related=edges.filter(y=>!(y.i===x.i&&y.j===x.j||y.i===x.j&&y.j===x.i)&&[y.i,y.j].some(i=>i===x.i||i===x.j)).sort((a,b)=>a.error-b.error);
- const lines=[];
- lines.push('Dans le cycle géocentrique en longitude '+N[fast]+'–'+N[slow]+', la phase est '+phaseText+' ('+phase.toFixed(2).replace('.',',')+'° depuis la conjonction dans le sens zodiacal). Le contact est '+state+'. '+(speed<0?'Le mouvement relatif revient actuellement vers les degrés précédents : la phase zodiacale ne suffit donc pas à établir la chronologie des passages.':'La différence des vitesses est positive à cet instant.'));
- const meanings=['concentre','polarise','met en tension','facilite la circulation entre','rend possible un échange entre','demande un ajustement entre'];
- const third=y=>[y.i,y.j].find(i=>i!==x.i&&i!==x.j);
- if(related.length){const y=related[0], shared=[y.i,y.j].find(i=>i===x.i||i===x.j),j=third(y);if(j!==undefined)lines.push('Le contact '+N[y.i]+' '+A[y.k][0].toLowerCase()+' '+N[y.j]+' modifie cette lecture : '+N[shared]+' doit aussi composer avec '+F[j]+', dans le domaine de '+H[house(j)-1]+'. Ce second aspect '+meanings[y.k]+' '+F[shared]+' et '+F[j]+'.');}
- const ri=rulers[Math.floor(v[x.i]/30)],rj=rulers[Math.floor(v[x.j]/30)];
- if(ri===rj)lines.push('Les deux fonctions dépendent du même dispositeur, '+N[ri]+'. Sa maison ('+house(ri)+') situe leurs ressources communes dans le domaine de '+H[house(ri)-1]+'.');
- else if(ri===x.j&&rj===x.i)lines.push('La réception mutuelle par domicile relie les moyens des deux planètes sans annuler la nature de leur aspect.');
- return lines;
+function phaseReading(x){
+ const m=x.m;
+ if(m.bounded)return sadimCycles.sense(x,m);
+ if(x.k<2&&m.state==='exact')return x.k===0?'Les deux longitudes coïncident. Le nouveau point de départ réunit deux rythmes qui vont de nouveau diverger.':'Les deux astres se font face à 180°. Ce qui a été engagé à la conjonction se mesure à ses effets sur l’autre partie.';
+ const a=purposes[m.a],b=purposes[m.b];
+ const direct=m.phase<180;
+ const first=[
+ 'Au début du cycle, une même décision engage à la fois la possibilité de '+a+' et celle de '+b+'.',
+ 'À l’approche du demi-tour zodiacal, deux exigences se font face. Qui peut '+a+' sans empêcher l’autre de '+b+' ?',
+ 'Au premier carré, la volonté de '+a+' rencontre les conditions matérielles qu’il faudrait réunir pour '+b+'. C’est la viabilité du projet qui se joue ici.',
+ 'Au premier trigone, les moyens acquis pour '+a+' permettent aussi de '+b+'. Le soutien peut se transformer en habitude.',
+ 'Le premier sextile ouvre une possibilité d’alliance entre deux objectifs, '+a+' et '+b+'. Les conditions du partage restent à écrire.',
+ 'En deçà de l’opposition, les efforts consentis pour '+a+' laissent encore ouverte la question des moyens de '+b+'.'
+ ];
+ const last=[
+ 'Dans les derniers degrés du tour zodiacal, que reste-t-il de la marge acquise pour '+a+' si les conditions changent pour '+b+' ?',
+ 'Au-delà de l’opposition, le coût de l’accord devient lisible. Que faut-il céder pour '+a+' sans renoncer à '+b+' ?',
+ 'Au dernier carré, une règle qui permettait de '+b+' peut désormais empêcher de '+a+'. La difficulté est de la modifier sans perdre ce qu’elle protégeait.',
+ 'Le trigone de retour donne une seconde utilité aux moyens acquis pour '+b+'. Ils peuvent désormais servir à '+a+'.',
+ 'Le sextile de retour pose la question de la transmission. Les moyens mobilisés pour '+b+' peuvent-ils encore servir à '+a+' quand les partenaires changent ?',
+ 'Au-delà de l’opposition, le compromis qui permet de '+a+' réclame parfois un travail supplémentaire pour '+b+'. Qui prend ce travail en charge ?'
+ ];
+ return (direct?first:last)[x.k];
+}
+function aspectBySign(x){
+ const gap=Math.min(Math.abs(x.za-x.zb),12-Math.abs(x.za-x.zb));
+ if(gap*30===A[x.k][1])return '';
+ const link=['occupent le même signe','sont dans des signes voisins','sont en sextile par signe','sont en carré par signe','sont en trigone par signe','occupent deux signes qui ne se voient pas selon les aspects classiques','sont en opposition par signe'][gap];
+ return 'Le calcul en degrés donne '+indefinite[x.k]+(x.i===7?', alors qu’':', alors que ')+subj(x.i)+' et '+subj(x.j)+' '+link+'. La proximité de la limite du signe explique ce décalage.';
+}
+function connected(x,net,ruler,used){
+ const related=[...new Set([...net.byPlanet[x.i],...net.byPlanet[x.j]])].filter(y=>pair(y)!==pair(x));
+ const external=y=>[y.i,y.j].find(i=>i!==x.i&&i!==x.j);
+ const score=y=>y.rank+(related.some(z=>z!==y&&external(y)===external(z))?42:0)+
+  ([R[x.za],R[x.zb],ruler].includes(external(y))?16:0)+(y.k===5?-8:0)-
+  (used?.has(pair(y))?36:0);
+ return related.sort((a,b)=>score(b)-score(a)||a.error-b.error);
+}
+function patternOf(edges){
+ const type=edges.map(y=>y.k).sort().join('');
+ const apex=k=>edges.filter(e=>e.k===k).flatMap(e=>[e.i,e.j]).find((n,i,a)=>a.indexOf(n)!==i);
+ switch(type){
+  case '000':return 'Les trois conjonctions forment un foyer commun. Attribuer le geste à une seule planète effacerait les deux autres mobiles.';
+  case '122':return planet(apex(2))+' occupe le sommet du carré en T. C’est par cette planète que les deux pôles de l’opposition se disputent les moyens d’agir.';
+  case '333':return 'Dans ce grand trigone, le soutien circule dans les trois sens. Un groupe qui se suffit à lui-même peut aussi devenir difficile à rejoindre.';
+  case '455':return 'Les deux quinconces convergent vers '+subj(apex(5))+'. Dans cette figure appelée Yod, le coût des ajustements se concentre au sommet.';
+  case '134':return 'Le trigone et le sextile offrent à l’opposition une issue par la négociation avec un tiers.';
+  case '344':return planet(apex(4))+' relie les deux bouts du trigone par deux sextiles. C’est le point où une facilité peut devenir un projet commun.';
+  default:return '';
+ }
+}
+function synthesis(x,c,p){
+ const net=c.net,home=i=>c.h.house(c.n[i]),m=x.m;
+ const linked=connected(x,net,c.r,c.pivots);
+ const y=linked[0];
+ p(phaseReading(x));
+ if(!m.bounded&&m.rate<0)p('Dans le cycle '+N[m.a]+'–'+N[m.b]+', l’angle diminue actuellement. Un même degré peut donc être franchi plusieurs fois avant que la figure se défasse.');
+
+ p(aspectBySign(x));
+ if(y){
+  c.pivots.add(pair(y));
+  const pivot=[y.i,y.j].find(i=>i===x.i||i===x.j),third=y.i===pivot?y.j:y.i;
+  const other=linked.find(z=>z!==y&&(z.i===third||z.j===third));
+  const pattern=other?patternOf([x,y,other]):'';
+  const a=fullAspect(x),b=fullAspect(y);
+  let movement=cap(a)+' '+relativeMotion(x)+' tandis que '+b+' '+relativeMotion(y)+'.';
+  if(m.state===y.m.state){
+   const first=x.i===pivot?x.j:x.i;
+   const direction=m.state==='appliquant'?'se rapprochent de leur degré exact':m.state==='séparant'?'s’éloignent de leur degré exact':m.state==='exact'?'sont exacts au même instant':'varient à peine';
+   movement=planet(pivot)+' participe à deux aspects qui '+direction+', '+indefinite[x.k]+' avec '+subj(first)+' et '+indefinite[y.k]+' avec '+subj(third)+'.';
+  }
+  const issue='en maison '+home(third)+', '+subj(third);
+  const action=[
+   'met en rapport '+topics[pivot]+' et '+topics[third],
+   'fait entendre une objection qui porte sur '+topics[third],
+   'oppose une contrainte supplémentaire à la possibilité de '+purposes[pivot],
+   'met à disposition des appuis dans un domaine précis, '+scenes[home(third)-1],
+   'ouvre une piste de coopération qui concerne '+axis[home(third)-1],
+   'déplace le problème vers un autre terrain, '+scenes[home(third)-1]
+  ][y.k];
+  const impact=cap(issue)+' '+action+'. Reste à savoir '+thirdIssue[third]+'.';
+  const role=third===c.r?' '+planet(third)+' gouverne aussi l’Ascendant, ce qui engage directement la manière de prendre position.':'';
+  const closure=other?' '+cap(fullAspect(other))+' ferme la figure.':'';
+  p(movement+' '+impact+role+closure+(pattern?' '+pattern:''));
+ }else p('Dans l’orbe retenu, aucun autre aspect ne prolonge '+fullAspect(x)+'. Les maîtres des signes permettent de suivre indirectement ses liens avec le reste du thème.');
+ const closest=[...linked].sort((a,b)=>a.error-b.error)[0];
+ if(closest&&closest!==y&&closest.error<1){
+  p('Un autre lien mérite attention à moins d’un degré d’orbe. '+cap(fullAspect(closest))+' '+relativeMotion(closest)+' et met en jeu '+topics[closest.i]+' et '+topics[closest.j]+'.');
+ }
+ const facts=net.traditional.points;
+ for(const i of [x.i,x.j]){
+  const {z,major,ruler,minor,house}=facts[i],what=planet(i)+' en '+Z[z][0];
+  const own=minor.length?' À ce degré, '+subj(i)+' possède aussi une dignité de '+minor.join(' et de ')+'.':'';
+  let why='';
+  if(i===2&&z===5)why='En Vierge, Mercure réunit domicile et exaltation. La précision du langage peut y devenir une forme d’autorité, notamment en maison '+house+'.';
+  else if(i===2&&z===11)why='En Poissons, Mercure est à la fois en exil et en chute. Jupiter, en maison '+home(5)+', indique à quelles convictions la parole emprunte son autorité.';
+  else if(major.includes('Domicile'))why=what+' est en domicile. En maison '+house+', '+subj(i)+' dispose de ses propres moyens pour '+purposes[i]+'.';
+  else if(major.includes('Exaltation'))why=what+' est en exaltation. La place accordée à cette fonction en maison '+house+' peut dépasser le pouvoir de décision dont elle dispose.';
+  else if(/Exil|Chute/.test(major))why=what+' est en '+(major.includes('Exil')?'exil':'chute')+'. Pour '+purposes[i]+', il faut compter avec les ressources '+gen(ruler)+' en maison '+home(ruler)+'.';
+  if(!why&&minor.length)why=what+' dispose ici d’une dignité de '+minor.join(' et de ')+'. Elle donne un appui local à la possibilité de '+purposes[i]+'.';
+  else if(why)why+=own;
+  if(why)p(why);
+  if(facts[i].main===(i===x.i?x.j:x.i)){
+   const j=i===x.i?x.j:x.i;
+   p(planet(j)+' gouverne la triplicité '+['de feu','de terre','d’air','d’eau'][z%4]+' dans ce thème '+(net.traditional.day?'diurne':'nocturne')+'. La position '+gen(i)+' en '+Z[z][0]+' fait donc intervenir les ressources '+gen(j)+' en maison '+home(j)+'.');
+  }
+ }
+ return linked;
+}
+const natalName=i=>['ton Soleil natal','ta Lune natale','ton Mercure natal','ta Vénus natale','ton Mars natal','ton Jupiter natal','ton Saturne natal','ton Uranus natal','ton Neptune natal','ton Pluton natal'][i];
+const questionsByHouse=[
+ 'Qui a le dernier mot sur la manière dont tu te présentes ?',
+ 'Après les frais et les heures de préparation, quelle part de la somme annoncée te revient ?',
+ 'Quelle version des faits circule, et qui a eu la possibilité de la corriger ?',
+ 'Qui peut disposer du lieu et qui en assure l’entretien ?',
+ 'Que resterait-il possible de créer sans devoir en justifier la rentabilité ?',
+ 'Si le délai raccourcit, quelle tâche peut réellement disparaître et qui absorbe le reste ?',
+ 'Quel recours reste à la personne qui a le plus à perdre en refusant cet accord ?',
+ 'Si l’engagement est interrompu, qui conserve les droits et qui hérite des frais ?',
+ 'Qui peut faire reconnaître son expérience comme un savoir, même sans titre officiel ?',
+ 'Les moyens de décision suivent-ils la responsabilité qu’on te demande de prendre ?',
+ 'Quelle voix manquerait au vote si le lieu ou l’heure de la réunion changeait ?',
+ 'De quelles conditions matérielles dépend la possibilité de rester indisponible ?'
+];
+const axis=[
+ 'la marge que tu as pour décider en ton nom','le revenu dont tu peux réellement disposer','ce qui se dit dans ton entourage immédiat','les conditions dans lesquelles tu habites un lieu','le temps que tu peux consacrer au désir ou à la création','le partage des tâches et des horaires','les engagements pris à deux','la part de risque que chacun assume','les savoirs et les convictions que tu transmets','le pouvoir attaché à ta fonction publique ou professionnelle','les solidarités sur lesquelles tu peux compter','le travail qui se poursuit à l’abri des regards'
+];
+const clock=t=>consultationTime(t).replace(':',' h ');
+function timing(x,natal){
+ const which=natal?article[x.k]+' entre '+subj(x.i)+' en transit et '+natalName(x.j):fullAspect(x);
+ if(x.exact)return 'À '+clock(x.time)+', '+which+' atteint son degré exact.';
+ const speed=Math.abs(x.m.rate);
+ const gap=sadimCycles.fmt(x.error,2)+'°';
+ if(speed<.0001)return cap(which)+' varie à peine, à '+gap+' de l’exactitude.';
+ return cap(which)+' '+(x.m.state==='appliquant'?'se resserre':'se défait')+' avec un orbe de '+gap+'.';
+}
+function daySynthesis(root,c,sky,per,phase,today){
+ const say=t=>prose(root,c,t,'day-synthesis');
+ const moonHouse=c.h?.house(c.v[1]),moonSign=Math.floor(c.v[1]/30);
+ const slow=per.find(x=>x.i>=5),main=slow||per.find(x=>x.i!==1)||per[0];
+ const moon=per.filter(x=>x.i===1);
+ const lunar=moon.find(x=>x.j===main?.j)||moon.find(x=>c.net.byPlanet[x.j].some(y=>[y.i,y.j].includes(main?.j)))||moon[0];
+ const first=sky.filter(x=>x.exact).sort((a,b)=>a.time-b.time)[0]||sky[0];
+ if(today&&main){
+  const i=main.i,j=main.j,h=main.natalHouse,w=main.transitHouse;
+  const importance=j===c.lord?' Le transit touche directement le maître de ton année de profection.':j===c.r?' Il touche le maître de ton Ascendant.':ang(h)?' La planète natale occupe une maison angulaire.':'';
+  const start=slow?'Le mouvement de fond vient '+gen(i):'Le transit le plus marqué est celui '+gen(i);
+  say(start+' en '+Z[main.za][0]+', en maison '+w+'. '+cap(article[main.k])+' avec '+natalName(j)+' met en jeu '+axis[h-1]+'.'+importance);
+  say(priorityWindow(main,c));
+  const ruled=c.ruled(j).filter(a=>a!==w&&a!==h);
+  const downstream=ruled.length?' Comme '+subj(j)+' gouverne aussi la maison '+ruled[0]+', les conséquences peuvent se lire ailleurs, dans '+scenes[ruled[0]-1]+'.':'';
+  const logic=[
+   'Les deux enjeux se trouvent concentrés dans le même choix.',
+   'Le partage des rôles devient décisif. L’accord peut sembler équilibré sur le papier et laisser tout le risque à une seule partie.',
+   'La contradiction tient aux moyens disponibles. Satisfaire une exigence risque de se faire aux dépens de l’autre.',
+   'Le trigone donne un avantage à ce qui est déjà en place. Les personnes qui disposent des meilleurs relais sont aussi les premières à en bénéficier.',
+   'Une coopération devient envisageable si les deux parties peuvent en négocier les modalités.',
+   'Le point le moins visible est le coût des ajustements consentis pour maintenir la situation.'
+  ][main.k];
+  say(judgement[i]+' '+logic+downstream+' '+questionsByHouse[h-1]);
+  if(lunar&&main!==lunar){
+   const echo=lunar.j===j?'Les deux transits touchent la même position natale. Le passage bref de la Lune peut rendre sensible en quelques heures ce qui se négocie sur une durée plus longue.':
+    c.net.byPlanet[j].find(y=>[y.i,y.j].includes(lunar.j));
+   const link=typeof echo==='string'?echo:echo?'Les deux transits sollicitent les deux extrémités '+['de la conjonction','de l’opposition','du carré','du trigone','du sextile','du quinconce'][echo.k]+' entre '+subj(echo.i)+' et '+subj(echo.j)+' dans ton thème.':'Ce passage concerne plus directement '+axis[lunar.natalHouse-1]+'.';
+   say((lunar.exact?'À '+clock(lunar.time):'Sur un temps plus court')+', la Lune forme '+indefinite[lunar.k]+' avec '+natalName(lunar.j)+'. '+link);
+  }
+ }else if(first){
+  const focus=sky.find(x=>x!==first&&[x.i,x.j].some(i=>i===first.i||i===first.j));
+  if(today)say(timing(first,false)+' '+(focus?'Ce passage mérite d’être rapproché '+['de la conjonction','de l’opposition','du carré','du trigone','du sextile','du quinconce'][focus.k]+' entre '+subj(focus.i)+' et '+subj(focus.j)+'.':''));
+ }
+ if(!today){
+  const diff=(phase+360)%90;
+  const next=['le premier quartier','la pleine lune','le dernier quartier','la nouvelle lune'][Math.floor(phase/90)];
+  say('Il reste '+sadimCycles.fmt(90-diff,1)+'° de longitude relative avant '+next+'. La Lune se trouve à '+sadimCycles.fmt(c.v[1]%30)+'° en '+Z[moonSign][0]+'.');
+  return;
+ }
+ const m=R[moonSign],z=Math.floor(c.v[m]/30);
+ const anchor=m===1?'La Lune est dans son domicile en Cancer.':planet(m)+', qui gouverne le signe de la Lune, se trouve en '+Z[z][0]+'.';
+ const lunation=phase<180?'La Lune parcourt la moitié croissante de son cycle.':'La Lune parcourt la moitié décroissante de son cycle.';
+ say(lunation+' '+anchor+(today&&moonHouse?' Le passage de la Lune en maison '+moonHouse+' met l’accent sur '+axis[moonHouse-1]+'.':' En '+Z[moonSign][0]+', la Lune '+sadimSignReadings[1][moonSign]+'.'));
+}
+const dayKeys=[
+ 'la place que tu peux revendiquer','les conditions de ton repos','ce que tu es libre de dire ou de signer','la valeur que tu attribues à un lien','ta marge de manœuvre dans un conflit','les perspectives qui te sont réellement ouvertes','les obligations dont tu dois répondre','ta liberté de changer de méthode','la confiance que tu places dans une promesse','la part de pouvoir que tu acceptes de déléguer'
+];
+const movingKeys=[
+ 'ce que la situation rend public','le besoin de sécurité qui se manifeste dans l’immédiat','ce qui vient d’être dit ou écrit','la contrepartie offerte','la pression pour agir','la possibilité de prendre plus de place','le poids des engagements antérieurs','la remise en cause des règles','le décalage entre une promesse et ses garanties','la concentration des moyens de décision'
+];
+const judgement=[
+ 'L’enjeu est de savoir si le bénéfice de la décision revient à la personne qui en portera la responsabilité.',
+ 'Le délai pour répondre importe ici autant que la réponse. Un choix pris sous la pression de la fatigue n’engage pas les mêmes ressources.',
+ 'La formulation compte. Une réserve dite oralement peut disparaître dès qu’une autre personne rédige le compte rendu.',
+ 'Le prix proposé et la valeur du lien peuvent se confondre. Ce qui a été offert une fois peut devenir une prestation attendue.',
+ 'L’urgence avantage souvent la personne qui dispose déjà des moyens d’agir. Il reste à établir qui décide du moment de passer à l’acte.',
+ 'Une ouverture peut prendre la forme d’une proposition flatteuse. Pour en apprécier la portée, il faut savoir de quel temps et de quels moyens tu disposerais vraiment.',
+ 'La durée est décisive. Un effort soutenable une semaine ne l’est pas nécessairement pendant toute la durée d’un accord.',
+ 'La possibilité de renégocier les règles après le premier essai change la portée de l’engagement initial.',
+ 'Ce qui demeure implicite dans un accord laisse à chacun la possibilité d’y entendre une promesse différente.',
+ 'Le rapport de force se mesure au sort réservé aux ressources communes quand une partie décide de se retirer.'
+];
+function transitReading(x,c){
+ const a=movingKeys[x.i],b=dayKeys[x.j];
+ const lead=[
+  'Dans cette conjonction, '+a+' touche directement '+b+'.',
+  'L’opposition place face à face '+a+' et '+b+'. La répartition des rôles peut faire passer une divergence d’intérêts pour une incompatibilité personnelle.',
+  'Ce carré signale un point de friction entre '+a+' et '+b+'.',
+  'Le trigone crée une continuité entre '+a+' et '+b+'. Ce qui fonctionne déjà peut ainsi se consolider sans être rediscuté.',
+  'Le sextile ouvre une négociation entre '+a+' et '+b+'. La manière de formuler la première proposition compte ici autant que la réponse.',
+  'Le quinconce introduit un décalage entre '+a+' et '+b+'. Quelqu’un doit en absorber le coût pratique.'
+ ][x.k];
+ const direct=c.ruled(x.j).filter(h=>h!==x.natalHouse&&h!==x.transitHouse);
+ const tie=direct.length?' La maîtrise de la maison '+direct[0]+' par '+subj(x.j)+' étend cet enjeu à un autre domaine, '+axis[direct[0]-1]+'.':'';
+ const who=x.i===x.j?'Dans ce dialogue entre deux positions '+gen(x.i)+', '+movingKeys[x.i]+' remet en jeu '+dayKeys[x.j]+'.':lead;
+ const feedback=R[x.zb]===x.i&&x.i!==x.j?' La planète en transit gouverne elle-même le signe '+gen(x.j)+' dans le thème natal.':'';
+ return who+feedback+tie;
+}
+function annual(c){
+ const h=sadimAge(c.p,c.t)%12+1,z=(c.h.z+h-1)%12,r=c.lord;
+ const stage=c.h.house(c.n[r]);
+ return 'Depuis ton dernier anniversaire, la profection met au premier plan la maison '+h+' en '+Z[z][0]+'. Son maître, '+subj(r)+', occupe la maison '+stage+' à la naissance. '+(h===stage?'Le maître de l’année revient donc sur son propre terrain, '+axis[h-1]+'.':'Cette année, '+axis[h-1]+' entre en relation avec '+axis[stage-1]+'.');
+}
+function cycleAppendix(c,el,l,today){
+ const {pos,retro,ingresses,stations,eclipses,mutual,chains}=sadimCycleData(c.t);
+ const box=add(el,'section','','cycle-note');
+ add(box,'h2','Cycles et changements de rythme');
+ function entry(root,title,meta,body){
+  const item=add(root,'section','','daily-essay');add(item,'h3',title);add(item,'small',meta);
+  if(!today)prose(item,c,body);
+  return item;
+ }
+ for(const [time,kind,typ] of eclipses){
+  const v=natalPositions(time),solar=kind==='solar',i=solar?0:1;
+  const e=entry(l,'Éclipse '+(solar?'solaire ':'lunaire ')+typ,consultationTime(time)+' · '+Z[Math.floor(v[0]/30)][0]+' / '+Z[Math.floor(v[1]/30)][0],solar?'La conjonction des luminaires se produit près de l’axe des nœuds lunaires.':'La pleine lune a lieu au voisinage des nœuds lunaires.');
+  const g=add(e,'div','','daily-symbols');sadimCalligraphicGlyphs(g,{i:0,k:solar?0:1,j:1});e.prepend(g);
+  if(c.n&&today)prose(e,c,'Le degré de cette éclipse se situe dans ta maison '+c.h.house(v[i])+'.');
+ }
+ for(const e of stations){
+  const v=natalPositions(e.t)[e.i];
+  entry(box,planet(e.i)+(e.direct?' reprend sa marche directe':' devient rétrograde'),consultationTime(e.t)+' · '+Z[Math.floor(v/30)][0],
+    'À cette station, la vitesse apparente '+gen(e.i)+' change de signe à '+sadimCycles.fmt(v%30)+'° en '+Z[Math.floor(v/30)][0]+'. Les aspects proches de ce degré peuvent avoir plusieurs passages exacts.');
+ }
+ for(const e of ingresses){
+  const r=R[e.from],s=R[e.to];
+  entry(box,planet(e.i)+' entre en '+Z[e.to][0],consultationTime(e.t)+' · '+Z[e.from][0]+' – '+Z[e.to][0],
+   (r===s?planet(r)+' conserve la maîtrise des deux signes.':'En quittant le signe précédent, '+subj(e.i)+' passe de la maîtrise '+gen(r)+' à celle '+gen(s)+'.')+' La nouvelle position concerne '+cultural[e.i]+'.');
+ }
+ if(retro.length){
+  const d=add(box,'details','','cycle-disclosure');add(d,'summary','Rétrogradations en cours');
+  for(const i of retro){
+   add(d,'h3',N[i]+' en '+Z[Math.floor(pos[i]/30)][0]);
+   add(d,'small',sadimCycles.fmt(pos[i]%30,3)+'° · '+sadimCycles.fmt(sadimVelocity(c.t,i),4)+'°/jour');
+   if(!today)prose(d,c,'La longitude '+gen(i)+' décroît. En '+Z[Math.floor(pos[i]/30)][0]+', cette rétrogradation concerne notamment '+cultural[i]+'.');
+  }
+ }
+ const d=add(box,'details','','cycle-disclosure');add(d,'summary','Dispositeurs et réceptions mutuelles');
+ add(d,'small','Ordre des maîtrises traditionnelles · retour au même nom en fin de chaîne');
+ for(const path of chains)add(d,'p',path.map(i=>N[i]).join(' → '),'cycle-chain');
+ for(const [i,j] of mutual){
+  add(d,'h3',N[i]+' et '+N[j]);
+  if(!today)prose(d,c,planet(i)+' occupe un domicile '+gen(j)+' et réciproquement. Cette réception met en rapport '+topics[i]+' et '+topics[j]+'.');
+ }
+ if(!mutual.length)add(d,'small','Aucune réception mutuelle par domicile');
+}
+
+// A daily reading follows the day's decisions. SKY treats the collective cycle.
+// TRANSITS follows the natal chain and the timing of its actual passages.
+const cultural=[
+ 'la reconnaissance publique du travail','la distribution du temps de repos et du soin','les canaux de diffusion de l’information','la fixation du prix des biens et des services','les moyens matériels de la contestation','les institutions qui légitiment et transmettent le savoir','les règles qui distribuent les responsabilités','les ruptures dans l’organisation collective','les récits autour desquels se construit une adhésion','le contrôle de ressources dont plusieurs groupes dépendent'
+];
+const byHouse=[
+ 'La possibilité de prendre la parole en son nom dépend quelquefois d’un statut attribué par d’autres.',
+ 'Un montant annoncé ne dit rien du revenu qui reste une fois retranchés les frais engagés.',
+ 'Une discussion informelle peut infléchir une décision bien avant qu’elle ne soit consignée par écrit.',
+ 'Les conditions de logement déterminent parfois qui peut accepter de se déplacer et qui doit rester sur place.',
+ 'Le droit de recommencer sans résultat immédiat suppose du temps, un lieu et des moyens.',
+ 'La souplesse accordée à une personne peut signifier une permanence supplémentaire pour une autre.',
+ 'La clause la plus révélatrice d’un contrat est parfois celle qui règle la sortie de l’une des parties.',
+ 'Partager une dépense et se porter garant engagent deux degrés très différents de responsabilité.',
+ 'Celui qui définit les critères de compétence décide en partie qui pourra enseigner.',
+ 'Il est possible de répondre publiquement d’une décision que l’on n’avait pas les moyens de modifier.',
+ 'Le soutien d’un réseau se mesure aussi à sa capacité à accueillir une voix dissidente.',
+ 'Une absence peut être interprétée comme un retrait volontaire quand elle tient à une exclusion.'
+];
+const dated=t=>new Intl.DateTimeFormat('fr-FR',{timeZone:consultationZone(),day:'numeric',month:'long',year:'numeric'}).format(t);
+function cyclePosition(x){
+ const m=x.m;
+ if(m.bounded){
+  if(m.a===2&&m.b===3)return 'La distance entre Mercure et Vénus varie avec leurs élongations respectives au Soleil. Elle ne décrit pas un tour complet du zodiaque.';
+  return 'Au voisinage de cette conjonction '+(m.rate<0?'inférieure':'supérieure')+', la longitude '+gen(m.a)+' '+(m.rate<0?'recule':'avance')+' par rapport à celle du Soleil.';
+ }
+ if(m.state==='exact'&&x.k<2)return x.k===0?'Les deux astres occupent la même longitude écliptique.':'Les deux longitudes sont distantes d’un demi-tour.';
+ return 'L’angle '+N[m.a]+'–'+N[m.b]+' se situe dans la moitié '+(m.phase<180?'croissante':'décroissante')+' du cycle et '+(Math.abs(m.rate)<.0001?'varie à peine':m.rate<0?'diminue momentanément':'augmente actuellement')+'.';
+}
+function collectiveReading(x,c,long,say){
+ const m=x.m,v=x.pos;
+ m.meetings=sadimCycles.neighbours(x.time,m);
+ const prev=m.meetings.prev,next=m.meetings.next;
+ const a=cultural[x.i],b=cultural[x.j];
+ const link=[
+  'Il devient difficile de dissocier '+a+' et '+b+'.',
+  'Le partage des rôles fait apparaître une opposition entre '+a+' et '+b+'.',
+  'La tension entre '+a+' et '+b+' peut se lire dans les arbitrages de moyens.',
+  'Une même infrastructure peut soutenir à la fois '+a+' et '+b+'. Qui en contrôle l’accès ?',
+  'Un rapprochement devient possible entre deux champs qui ont chacun leur logique, '+a+' et '+b+'.',
+  'Une mesure qui concerne '+a+' peut avoir un effet imprévu sur '+b+'.'
+ ][x.k];
+ if(long){
+  const hist=prev?'La précédente conjonction en longitude '+gen(m.a)+' et '+gen(m.b)+' date du '+dated(prev.time)+'.':'La conjonction précédente de ce couple sort de la période couverte par les éphémérides.';
+  const after=next?'La prochaine rencontre en longitude se situe le '+dated(next.time)+'.':'La prochaine conjonction n’est pas datable dans les limites de la table.';
+  say(hist+' '+cyclePosition(x)+' '+after);
+  say(link);
+  const l=R[x.za],r=R[x.zb];
+  const rulers=l===r?planet(l)+' est le dispositeur commun des deux astres et se trouve en '+Z[Math.floor(v[l]/30)][0]+'.':
+   'Les deux chaînes de maîtrise partent '+gen(l)+' en '+Z[Math.floor(v[l]/30)][0]+' et '+gen(r)+' en '+Z[Math.floor(v[r]/30)][0]+'.';
+  say(rulers);
+ }else{
+  say(timing(x,false)+' En '+Z[x.za][0]+', '+subj(x.i)+' '+sadimSignReadings[x.i][x.za]+'. En '+Z[x.zb][0]+', '+subj(x.j)+' '+sadimSignReadings[x.j][x.zb]+'.');
+  const relation=[
+   'Dans le même geste se jouent '+topics[x.i]+' et '+topics[x.j]+'.',
+   'Les deux positions rendent visible un désaccord entre des intérêts liés à deux questions distinctes, '+topics[x.i]+' et '+topics[x.j]+'.',
+   'La tension porte sur les moyens à répartir entre deux exigences, '+topics[x.i]+' et '+topics[x.j]+'.',
+   'Le passage est aisé entre '+topics[x.i]+' et '+topics[x.j]+'. Ce qui circule sans obstacle peut aussi échapper au débat.',
+   'Le sextile ouvre un terrain commun entre '+topics[x.i]+' et '+topics[x.j]+'. L’existence d’un relais ne garantit pas que chacun puisse s’en servir.',
+   'Un changement qui concerne '+topics[x.i]+' peut imposer des ajustements peu visibles dans un autre domaine, '+topics[x.j]+'.'
+  ][x.k];
+  say(relation);
+ }
+ const y=connected(x,sadimCycles.chart(x.time,v),-1,c.pivots)[0];
+ if(y){
+  c.pivots.add(pair(y));
+  const third=[y.i,y.j].find(i=>i!==x.i&&i!==x.j),shared=third===y.i?y.j:y.i;
+  if(long)say('Le second cycle à suivre est celui '+gen(shared)+' et '+gen(third)+'. '+cap(fullAspect(y))+' '+relativeMotion(y)+', à '+sadimCycles.fmt(y.error)+'° de l’exactitude. En arrière-plan se dessine une autre question, '+cultural[third]+'.');
+  else say(planet(shared)+' forme aussi '+indefinite[y.k]+' avec '+subj(third)+' en '+Z[Math.floor(v[third]/30)][0]+'. La question est alors de savoir '+thirdIssue[third]+'.');
+ }
+}
+function transitStudy(x,c,say){
+ const i=x.i,j=x.j,from=x.transitHouse,to=x.natalHouse;
+ const fixed=c.net.byPlanet[j].find(a=>a.i===i||a.j===i)||c.net.byPlanet[j][0];
+ const ruler=R[x.zb],house=c.h.house(c.n[ruler]);
+ const sign=Z[x.za][0];
+ say(planet(i)+' traverse la maison '+from+' en '+sign+'. '+cap(natalName(j))+' occupe la maison '+to+' en '+Z[x.zb][0]+'. '+geometry(x));
+ say(byHouse[to-1]);
+ if(fixed){
+  const k=fixed.i===j?fixed.j:fixed.i;
+  const compare=fixed.k===x.k?'Le transit reprend le même type d’aspect que le lien natal.':'La géométrie du transit diffère du lien natal. Le passage actuel forme '+indefinite[x.k]+', là où le thème comporte '+indefinite[fixed.k]+'.';
+  say(cap(natalName(j))+' est déjà en relation avec '+subj(k)+' par '+indefinite[fixed.k]+' à '+sadimCycles.fmt(fixed.error)+'° d’orbe. '+compare+' La maison '+c.h.house(c.n[k])+' intervient également à travers '+axis[c.h.house(c.n[k])-1]+'.');
+ }
+ const role=R[x.za],z=Math.floor(x.pos[role]/30);
+ const now=role===i?planet(i)+' transite dans son propre domicile.':'En '+sign+', '+subj(i)+' dépend '+gen(role)+', actuellement en '+Z[z][0]+'.';
+ const then=planet(ruler)+' gouverne le signe natal '+gen(j)+'. La maison '+house+' renseigne sur les moyens en jeu, notamment '+axis[house-1]+'.';
+ say(now+' '+then);
+ const action=passageDates(x,c,'personal');
+ if(action)add(b,'small',action+' · '+consultationZone(),'sadim-natal-orb');
+ const current=computeAspects(x.pos,5).find(a=>a.i===i||a.j===i);
+ if(current){
+  const m=sadimCycles.motion(current,x.pos,x.pos.map((_,k)=>sadimVelocity(x.time,k)));
+  const y={...current,m};
+  say('Pendant ce passage, '+fullAspect(y)+' '+relativeMotion(y)+' dans le ciel. '+(m.bounded?'Cette proximité au Soleil modifie la lecture du rapport entre '+cultural[y.i]+' et '+cultural[y.j]+'.':'Sur le plan collectif, ce rapprochement met en rapport '+cultural[y.i]+' et '+cultural[y.j]+'.'));
+ }
+}
+
+function movingReading(b,x,c,type,long){
+ const natal=type==='personal',say=t=>prose(b,c,t);
+ const m=x.m,instant=x.time??c.t,live=x.pos;
+ if(natal&&long){transitStudy(x,c,say);return}
+ const t=timing(x,natal);
+ if(natal){
+  const h=x.transitHouse,n=x.natalHouse,i=x.i,j=x.j;
+  const locus=h===n?'Les deux positions se rencontrent en maison '+h+', autour d’un même enjeu, '+axis[h-1]+'.':'Le passage '+gen(i)+' en maison '+h+' relie '+axis[h-1]+' à un enjeu de la maison '+n+', '+axis[n-1]+'.';
+  say(t+' '+locus);
+  say(transitReading(x,c));
+  if(x.i===c.lord||x.j===c.lord)say(judgement[i]);
+  const hits=c.net.byPlanet[j],y=hits.find(a=>a.i===i||a.j===i)||hits.find(z=>!c.pivots.has(pair(z)))||hits[0];
+  if(y)c.pivots.add(pair(y));
+  const r=R[x.zb],hr=c.h.house(c.n[r]);
+  if(y){
+   const k=y.i===j?y.j:y.i;
+   const echo=i===k?'Le transit reprend une relation déjà inscrite dans le thème. ':'';
+   const relation=['associe son action à celle','se trouve à l’opposé','reçoit un carré','reçoit un trigone','reçoit un sextile','forme un quinconce avec la position'][y.k];
+   const reading=['les deux fonctions se mobilisent ensemble','les deux positions ne disposent pas des mêmes moyens de négociation','une décision prise d’un côté oblige à revoir les moyens de l’autre','les habitudes acquises peuvent aussi perpétuer un rapport inégal','une entente suppose une initiative de part ou d’autre','une adaptation est demandée sans que son coût soit toujours reconnu'][y.k];
+   say(echo+'À la naissance, '+subj(j)+' '+relation+' '+gen(k)+' en maison '+c.h.house(c.n[k])+'. Dans cette configuration, '+reading+'. '+questionsByHouse[c.h.house(c.n[k])-1]);
+  }
+  say(j===r?cap(natalName(j))+' est en domicile.':planet(r)+' gouverne le signe '+gen(j)+' dans le thème natal. Sa position en maison '+hr+' ramène la discussion vers '+axis[hr-1]+'.');
+  const moving=computeAspects(live,5).find(z=>z.i===i||z.j===i);
+  if(moving){
+   const co=sadimCycles.motion(moving,live,live.map((_,k)=>sadimVelocity(instant,k)));
+   const k=moving.i===i?moving.j:moving.i;
+   say('Au même moment dans le ciel, '+subj(i)+' forme '+indefinite[moving.k]+ ' avec '+subj(k)+'. '+cap(fullAspect(moving))+' '+relativeMotion({m:co})+' dans le ciel de la journée.');
+  }
+ }else collectiveReading(x,c,long,say);
 }
 function natalRich(b,x,c){
  const ha=c.h.house(c.n[x.i]),hb=c.h.house(c.n[x.j]),scene=h=>scenes[h-1];
- const key=pair(x),p=t=>add(b,'p',t);
+ const key=pair(x),p=t=>prose(b,c,t);
  p(duos[key]);
  const signature=key+'-'+x.k+'-'+x.za+'-'+x.zb+'-'+ha+'-'+hb;
  const special={
@@ -191,8 +653,7 @@ function natalRich(b,x,c){
  '78':'Un horaire dit flexible peut laisser à l’employeur seul le choix de le modifier. Dans la suspension d’un geste, les genoux restent fléchis. L’attente aussi mobilise de la force.',
  '37':'Deux personnes peuvent convenir de se retrouver à la sortie du travail. Celle qui ignore à quelle heure elle sera libérée risque de passer pour la moins engagée. Les genoux déjà tournés vers la porte, elle attend encore qu’on la relève.'
  };
- const used=b.parentNode;
- const fresh=t=>used.textContent.includes(t)?'':t;
+ const fresh=t=>c.sentences.has(t.trim().toLocaleLowerCase('fr').replace(/[.!?]+$/,''))?'':t;
  const situations=[
  'À l’entrée d’un lieu, certaines personnes passent sans ralentir quand d’autres doivent expliquer leur présence.',
  'Une heure facturée peut en cacher deux autres, consacrées au trajet et à la préparation.',
@@ -207,58 +668,81 @@ function natalRich(b,x,c){
  'Fixer une réunion en pleine journée sélectionne déjà les voix qui participeront au vote.',
  'La même porte fermée peut protéger un moment de solitude ou tenir quelqu’un à l’écart des décisions.'
  ];
- const place=(i,z,h)=>planet(i)+' en '+Z[z][0]+', en maison '+h+', '+signs[z]+'.';
- const houses=ha===hb?'Leur terrain commun est '+scene(ha)+'.':'Les maisons '+ha+' et '+hb+' mettent en rapport '+scene(ha)+' et '+scene(hb)+'.';
  if(special[signature]){
   p(special[signature]);p(close[key]);
  }else{
-  p(place(x.i,x.za,ha)+' '+(x.za===x.zb?planet(x.j)+' partage ce rythme'+(ha===hb?' dans la même maison.':' en maison '+hb+'.'):place(x.j,x.zb,hb))+' '+fresh(houses));
-  p((fresh(situations[hb-1])||fresh(situations[ha-1])||fresh(questions[hb-1]))+' '+angleReading(x));
+  p(signMethod(x.i,x.za)+' '+signMethod(x.j,x.zb));
+  const thread=ha===hb?'En maison '+ha+', cette rencontre concerne '+scene(ha)+'.':'De la maison '+ha+' à la maison '+hb+', le lien se fait entre '+scene(ha)+' et '+scene(hb)+'.';
+  p(thread+' '+(fresh(situations[hb-1])||fresh(situations[ha-1])||''));
  }
  const left=home(l),right=home(r);
  const subject=z=>['du Bélier','du Taureau','des Gémeaux','du Cancer','du Lion','de la Vierge','de la Balance','du Scorpion','du Sagittaire','du Capricorne','du Verseau','des Poissons'][z];
  const route=(i,z,h)=>planet(i)+(i===1?', maîtresse ':', maître ')+subject(z)+', occupe la maison '+h+'.';
- const chain=l===r?planet(l)+' gouverne '+(x.za===x.zb?'ce signe':'ces deux signes')+' depuis la maison '+left+'.':route(l,x.za,left)+' '+route(r,x.zb,right);
- const link=left===right?'La question qui revient est celle de '+stakes[left-1]+'.':stakes[left-1].replace(/^./,c=>c.toUpperCase())+' peut dépendre de '+stakes[right-1]+'.';
+ const chain=l===r?planet(l)+' gouverne '+(x.za===x.zb?'ce signe':'ces deux signes')+' depuis la maison '+left+', où la question porte sur '+axis[left-1]+'.':route(l,x.za,left)+' '+route(r,x.zb,right);
+ const link=left===right?'Leurs ressources convergent vers une même question, '+stakes[left-1]+'.':'Comment concilier '+stakes[left-1]+' et '+stakes[right-1]+' ?';
  if(l!==r&&l===x.j&&r===x.i)p(chain+' Chacune des deux planètes occupe le domicile de l’autre. Cette réception mutuelle rend leurs moyens d’action interdépendants, même lorsque leurs intérêts divergent.');
  else if(key==='13'&&l===4&&r===6&&left===6&&right===8)p('Mars, maître du Scorpion, rejoint Vénus en maison 6. Saturne, maître du Capricorne, se trouve en maison 8. Derrière la question de savoir qui prend soin de qui, une autre se dessine. Qui fournit le temps, qui engage ses ressources et qui se sent ensuite en dette ?');
  else {
-  const reading=fresh(chain)+' '+(fresh(link)||fresh(questions[right-1]));
+  const reading=fresh(chain)+' '+(fresh(link)||'');
   if(reading.trim())p(reading.trim());
  }
- const natalTime=profileUTC(c.p); const network=c.natalNetwork||(c.natalNetwork=computeAspects(c.n,5));
- for(const line of synthesis(x,c.n,network,home,R,i=>sadimVelocity(natalTime,i),N,A,F,H))p(line);
- const tech=add(b,'details','','reading-tech');add(tech,'summary','Maîtrises, dignités et aspects liés');
+ const near=synthesis(x,c,p);
+ const tech=add(b,'details','','reading-tech');add(tech,'summary','Cycles, maîtrises, dignités et aspects liés');
+ add(tech,'p',sadimCycles.label(x.m,N));
+ add(tech,'p',sadimCycles.meetingLine(x.m)).style.whiteSpace='pre-line';
+ const {day,horizon,points}=c.net.traditional;
+ add(tech,'small',horizon?'Soleil proche de l’horizon. Le choix du maître de triplicité dépend de la précision de l’heure.':day?'Thème diurne · Soleil au-dessus de l’horizon':'Thème nocturne · Soleil sous l’horizon');
+
+ const fmt=sadimCycles.fmt;
+ if(x.link)add(tech,'p',x.link+' · domiciles et exaltations');
+
  for(const [i,z] of [[x.i,x.za],[x.j,x.zb]]){
   const ruler=R[z],hs=c.ruled(i),d=dignity(i,z).label;
-  let line=N[i]+' en '+Z[z][0]+' · maison '+home(i);
+  let line=N[i]+' à '+fmt(c.n[i]%30,4)+'° en '+Z[z][0]+' · maison '+home(i)+' · '+(ang(home(i))?'angulaire':[2,5,8,11].includes(home(i))?'succédente':'cadente');
   if(/domicile|exaltation|exil|chute/i.test(d))line+=' · '+d.toLowerCase();
-  if(i!==ruler)line+='\nMaître du signe — '+N[ruler]+' en maison '+home(ruler)+'.';
-  if(hs.length)line+='\n'+planet(i)+' gouverne '+(hs.length===1?'la maison ':'les maisons ')+hs.join(' et ')+'.';
+  line+='\nVitesse · '+fmt(c.net.speed[i],4)+'°/jour'+(c.net.speed[i]<0?' · rétrograde':'');
+  const point=points[i],trip=point.tri;
+  line+='\nTriplicité · '+Z[z][3]+' · '+(horizon?N[trip[0]]+' de jour, '+N[trip[1]]+' de nuit':N[point.main])+' · participation '+gen(trip[2]);
+  line+='\nTerme de Ptolémée · '+N[point.term]+' · face · '+N[point.face];
+  line+='\nDisposition · '+chainText(i,c.n);
+
+
+  if(i!==ruler)line+='\nMaître du signe · '+N[ruler]+' en maison '+home(ruler);
+  if(hs.length)line+='\nMaisons gouvernées · '+hs.join(' et ');
   add(tech,'p',line).style.whiteSpace='pre-line';
  }
- const near=computeAspects(c.n,5).filter(y=>pair(y)!==key&&[y.i,y.j].some(i=>i===x.i||i===x.j)).sort((a,b)=>a.error-b.error).slice(0,3);
- for(const y of near)add(tech,'p',N[y.i]+' '+A[y.k][0].toLowerCase()+' '+N[y.j]+' · '+y.error.toFixed(2).replace('.',',')+'°');
- const ex=add(b,'details','','natal-exercise');add(ex,'summary','SOMA · '+natalPractice[x.k][0]);add(ex,'p',natalPractice[x.k][1]);
- add(ex,'p',['À quel moment les deux gestes cessent-ils de se confondre ?','Que se passe-t-il dans la traversée du centre ?','Où l’effort se prolonge-t-il une fois la pression relâchée ?','Quel mouvement se poursuit presque tout seul ?','Que change le fait de laisser une main inviter l’autre à bouger ?','De combien faut-il déplacer un appui pour retrouver de l’aisance ?'][x.k]);
+ for(const y of near)add(tech,'p',titleOf(y)+' · orbe '+fmt(y.error,3)+'°\n'+sadimCycles.label(y.m,N)).style.whiteSpace='pre-line';
+ if(c.net.edges[0]===x)add(tech,'small','Longitudes géocentriques tropicales, maisons en signes entiers. L’ordre des planètes reste fixe pendant les rétrogradations. L’orbe peut diminuer sans atteindre zéro. Plusieurs conjonctions proches peuvent appartenir au même cycle. Triplicités selon Dorothée, termes selon Ptolémée et faces dans l’ordre chaldéen. Le quinconce et la lecture des phases suivent des conventions modernes.');
+ const ex=add(b,'details','','natal-exercise');add(ex,'summary','SOMA · '+natalPractice[x.k][0]);const gestures=['orienter le regard','laisser le poids se déposer','dire un mot à mi-voix','ouvrir la paume','marquer une impulsion du pied','élargir un geste du bras','suspendre un geste','changer de direction','laisser un son se prolonger','resserrer puis desserrer la main'];
+ const a=gestures[x.i],d=gestures[x.j];
+ const score=[
+  'Dans un même temps, '+a+' et '+d+'. Reprendre séparément les deux gestes pour distinguer leur départ.',
+  'Sur deux temps opposés, '+a+', puis '+d+'. Laisser une pause entre les deux avant d’inverser l’ordre.',
+  'Commencer par '+a+'. Au milieu du geste, tenter de '+d+' sans accélérer. Laisser apparaître l’interruption.',
+  'Sans rupture de rythme, '+a+', puis '+d+'. Reprendre le trajet en sens inverse.',
+  'À deux ou en alternance, '+a+'. Laisser ce signal inviter à '+d+', en gardant le choix du moment.',
+  'Essayer de '+a+', puis de '+d+'. Modifier seulement l’amplitude du premier geste et comparer les deux essais.'
+ ][x.k];
+ prose(ex,c,score.replace(/\bde (orienter|ouvrir|élargir)/g,'d’$1'));
 }
 function card(root,x,c,type,long){let b=add(root,'section','','daily-essay');const head=type==='natal'?add(b,'div','','natal-opening'):b;
 
-let m=add(head,'div','','sadim-aspect-mast');const glyphs=add(m,'div',P[x.i][1]+' '+dailyGlyph[x.k]+' '+P[x.j][1],'daily-symbols');sadimCalligraphicGlyphs(glyphs,x);add(m,'h3',N[x.i]+' '+A[x.k][0]+' '+N[x.j]);let first=topics[x.i],second=topics[x.j];let cap=s=>s.charAt(0).toUpperCase()+s.slice(1);let text;
-if(type==='sky'||type==='personal'){
- text=duos[pair(x)];
- if(type==='personal'){
-  const h=x.transitHouse,n=x.natalHouse;
-  text+=' '+planet(x.i)+' traverse ta maison '+h+' et forme '+['une conjonction','une opposition','un carré','un trigone','un sextile','un quinconce'][x.k]+' avec '+['ton Soleil natal','ta Lune natale','ton Mercure natal','ta Vénus natale','ton Mars natal','ton Jupiter natal','ton Saturne natal','ton Uranus natal','ton Neptune natal','ton Pluton natal'][x.j]+'.';
-  text+=' '+(h===n?'Tout se joue ici autour d’un même sujet, '+scenes[n-1]+'.':'Observe ce qui relie '+scenes[h-1]+' et '+scenes[n-1]+'.')+' '+angleReading(x);
- }else text+=' '+angleReading(x);
-}
-else{add(head,'small',Z[x.za][0]+' · '+Z[x.zb][0]+' · '+x.error.toFixed(2).replace('.',',')+'° d’orbe','sadim-natal-orb');natalCriticalQuote(head,x,c);natalRich(b,x,c);return;}
-add(b,'p',text);if(type!=='natal'&&(type==='personal'?x.i!==1:x.i!==1&&x.j!==1)){let span=slowSpan(x,c,type);if(span)b.append(span);}let tech=add(b,'details','','reading-tech');add(tech,'summary','Repères astrologiques');add(tech,'p',N[x.i]+' en '+Z[x.za][0]+' · '+N[x.j]+' en '+Z[x.zb][0]+' · '+(x.exact?consultationTime(x.time):'orbe de '+x.error.toFixed(2).replace('.',',')+'°')+(type!=='natal'&&!x.exact?(x.applying?' · appliquant':' · séparant ou stationnaire'):''));if(type==='personal'){add(tech,'p','Maison traversée : '+x.transitHouse+' ; maison de la planète natale : '+x.natalHouse+'.');let hs=uniq([...c.ruled(x.i),...c.ruled(x.j)]).filter(h=>h!==x.transitHouse&&h!==x.natalHouse);if(hs.length)add(tech,'p','Maisons également concernées par maîtrise : '+hs.join(', ')+'.');if(x.j===c.lord||x.i===c.lord)add(tech,'p','Le maître de l’année est impliqué dans cet aspect.');}if(long){let v=type==='natal'?c.n:c.v;add(tech,'p','Disposition de '+N[x.i]+' : '+chainText(x.i,v)+'. '+(type==='personal'?'Disposition natale de ':'Disposition de ')+N[x.j]+' : '+chainText(x.j,type==='personal'?c.n:v)+'.');if(type==='personal'){let related=computeAspects(c.n,5).filter(y=>y.k<5&&(y.i===x.j||y.j===x.j)).sort((a,b)=>a.error-b.error).slice(0,3);if(related.length)add(tech,'p','Aspects natals associés : '+join(related.map(y=>N[y.i]+' '+A[y.k][0]+' '+N[y.j]))+'.');}let d=rankAspect(x,5);add(tech,'small',N[x.i]+' : '+d.da.label+' · '+N[x.j]+' : '+d.db.label+(type!=='personal'&&d.link?' · '+d.link:''));}}
-function build(t,mode){let c=ctx(t),el=document.createElement('article');el.className='daily-editorial sadim-delineation sadim-mode-'+mode;let today=mode==='today',long=!today;add(el,'h2',today?'L’essentiel du ciel':mode==='sky'?'Ciel collectif':mode==='transits'?'Ciel personnel':'Thème de naissance');if(mode!=='natal'){let sky=collective(t,c), per=mode==='sky'?[]:personal(t,c);if(today||mode==='sky'){let phase=((c.v[1]-c.v[0]+360)%360),ix=Math.floor((phase+22.5)%360/45),ph=['Nouvelle Lune','Premier croissant','Premier quartier','Gibbeuse croissante','Pleine Lune','Gibbeuse décroissante','Dernier quartier','Dernier croissant'];let l=add(el,'section','','sadim-lunar');add(l,'h3','Phase lunaire');l.append(moonDisc(phase));add(l,'h4',ph[ix]+' · Lune en '+Z[Math.floor(c.v[1]/30)][0], 'lunar-phase-name');
-const phases=['Un nouveau cycle invite à préciser une intention sans exiger de résultat immédiat.','Une idée récente mérite un premier essai concret, même modeste.','Les obstacles rencontrés peuvent aider à choisir une direction plutôt qu’à multiplier les efforts.','Il est temps de préciser ce qui fonctionne et de laisser de côté ce qui disperse l’attention.','Des besoins contradictoires peuvent devenir plus faciles à nommer. Chercher un accord ne signifie pas les effacer.','Après un moment de forte mobilisation, prendre le temps de transmettre ce qui a été appris.','Réexaminer les engagements devenus trop coûteux permet de dégager du temps pour ceux qui comptent.','Laisser une place au repos et à l’inachevé peut préparer la suite du cycle.'];
-const moons=['Faire une place à l’initiative sans précipiter les réponses des autres.','Prendre appui sur des ressources concrètes et respecter les rythmes de chacun.','Privilégier les échanges qui permettent réellement de se comprendre.','Identifier les conditions matérielles qui rendent le soin et le repos possibles.','Partager l’attention et la reconnaissance plutôt que chercher à les monopoliser.','Repérer les petites tâches qui facilitent la vie commune.','Examiner les compromis sans négliger les différences de pouvoir.','Respecter les limites de chacun lorsque les émotions sont intenses.','Accueillir des perspectives nouvelles sans imposer ses convictions.','Répartir les responsabilités plutôt que tout prendre en charge.','Faire de la place aux initiatives collectives et aux formes d’entraide.','Préserver des limites claires tout en restant disponible aux autres.'];
-if(today){const corpus=[["Sans lutte, il n’y a pas de progrès.", "Frederick Douglass", "West India Emancipation, 1857", "https://libraryweb.org/~digitized/books/Two_Speeches_by_Frederick_Douglass.pdf", [1, 2, 3], [0, 4, 7, 9]], ["Le pouvoir ne concède rien sans revendication.", "Frederick Douglass", "West India Emancipation, 1857", "https://home.nps.gov/frdo/learn/historyculture/thoughts-for-all-time.htm", [2, 4, 6], [0, 6, 7, 9]], ["La liberté est toujours la liberté de ceux qui pensent autrement.", "Rosa Luxemburg", "La Révolution russe, 1918", "https://www.rosalux.de/stiftung/rosa-luxemburg-1/on-the-russian-revolution", [0, 1, 4, 5], [2, 6, 8, 10]], ["Ne dites pas de mensonges.", "Amílcar Cabral", "Directive aux militants, 1965", "https://www.marxists.org/history/erol/periodicals/pamoja-venceremos/v03n03-feb-23-mar-09-1973-PV.pdf", [4, 6, 7], [2, 5, 7, 11]], ["Ne revendiquez pas de victoires faciles.", "Amílcar Cabral", "Directive aux militants, 1965", "https://www.marxists.org/history/erol/periodicals/pamoja-venceremos/v03n03-feb-23-mar-09-1973-PV.pdf", [3, 5, 6, 7], [1, 5, 9, 11]], ["Les gens luttent pour vivre mieux et en paix.", "Amílcar Cabral", "Directive aux militants, 1965 (extrait traduit)", "https://www.marxists.org/history/erol/periodicals/pamoja-venceremos/v03n03-feb-23-mar-09-1973-PV.pdf", [0, 1, 5], [1, 3, 6, 10, 11]], ["Chaque génération doit découvrir sa mission.", "Frantz Fanon", "Les Damnés de la terre, 1961 (extrait abrégé)", "https://api.pageplace.de/preview/DT0400.9781000887587_A46195223/preview-9781000887587_A46195223.pdf", [0, 1, 5, 7], [4, 8, 10]]];const z=Math.floor(c.v[1]/30),day=Math.floor(t/86400000);const ranked=corpus.map((q,i)=>({q,i,score:4*Number(q[4].includes(ix))+3*Number(q[5].includes(z))})).sort((a,b)=>b.score-a.score||((a.i+day%corpus.length+corpus.length)%corpus.length)-((b.i+day%corpus.length+corpus.length)%corpus.length));const q=ranked[0].q;const f=add(l,'figure','','sadim-lunar-maxim');add(f,'blockquote',q[2].includes('abrégé')?q[0]:'« '+q[0]+' »');const cap=add(f,'figcaption','');add(cap,'span',q[1]);const a=add(cap,'a',q[2].includes('traduit')?q[2]:q[2]+' · traduction française');a.href=q[3];a.target='_blank';a.rel='noopener noreferrer';}else add(l,'p',phases[ix]+' '+moons[Math.floor(c.v[1]/30)],'lunar-reading');add(l,'small','Élongation : '+phase.toFixed(1).replace('.',',')+'° · Surface éclairée : '+Math.round((1-Math.cos(phase*Math.PI/180))*50)+' %','sadim-lunar-data');if(sky.length)add(el,'p','Les configurations les plus marquées invitent à examiner '+uniq(sky.slice(0,2).flatMap(x=>[topics[x.i],topics[x.j]])).join(', ')+'.','day-synthesis');if(today)add(el,'h2','Ciel collectif');let lunarSky=sky.filter(x=>x.i===1||x.j===1);if(lunarSky.length){add(l,'h4','Aspects lunaires','sadim-lunar-subhead');lunarSky.forEach(x=>card(l,x,c,'sky',long));}sky.filter(x=>x.i!==1&&x.j!==1).slice(0,long?9:5).sort((a,b)=>{if(!today)return 0;const speed=x=>Math.abs(dailySigned((natalPositions(t+43200000)[x.i]-natalPositions(t+43200000)[x.j])-(natalPositions(t-43200000)[x.i]-natalPositions(t-43200000)[x.j])));return speed(b)-speed(a)}).forEach(x=>card(el,x,c,'sky',long));let cy;try{cy=sadimCycleArticle(t)}catch(e){console.warn('Cycles',e);cy=document.createElement('section');}if(mode==='sky'||today){ // collective cycle text must not contain personalized house appendices
-cy.querySelectorAll('p').forEach(p=>{p.textContent=p.textContent.split(/ Maison \d+ :/)[0]});for(const b of [...cy.querySelectorAll('.daily-essay')])if(/éclipse|lunaison|nouvelle lune|pleine lune/i.test(b.querySelector('h3')?.textContent||''))l.append(b);el.append(cy)}}if(mode!=='sky'){if(today)add(el,'h2','Ciel personnel');if(!c.p)add(el,'p','Sélectionner un profil pour consulter les transits personnels.','sadim-info-note');else{if(c.lord>=0){let d=add(el,'details','','sadim-profection');add(d,'summary','Profection annuelle · '+N[c.lord]);add(d,'p','À chaque anniversaire, une nouvelle maison du thème de naissance devient prioritaire selon la technique traditionnelle des profections. Son maître, '+N[c.lord]+', sert de fil conducteur pour examiner les transits de cette année. Il ne prédit pas à lui seul un événement.');}let lunar=el.querySelector('.sadim-lunar');if(!lunar&&per.some(x=>x.i===1)){lunar=add(el,'section','','sadim-lunar');add(lunar,'h3','Phase lunaire');let ph=(c.v[1]-c.v[0]+360)%360;lunar.append(moonDisc(ph));add(lunar,'h4',phaseName(ph)+' · Lune en '+Z[Math.floor(c.v[1]/30)][0],'lunar-phase-name');}if(lunar&&per.some(x=>x.i===1)){add(lunar,'h4','Transits lunaires personnels','sadim-lunar-subhead');per.filter(x=>x.i===1).slice(0,long?6:3).forEach(x=>card(lunar,x,c,'personal',long));}per.filter(x=>x.i!==1).slice(0,long?12:6).forEach(x=>card(el,x,c,'personal',long));if(!per.length)add(el,'p','Aucun contact majeur dans l’orbe retenu.','sadim-info-note');}}}else if(c.p){computeAspects(c.n,5).sort((a,b)=>b.rank-a.rank||a.error-b.error).forEach(x=>card(el,x,c,'natal',true));}else add(el,'p','Enregistrer un profil pour lire les maisons et les maîtrises du thème de naissance.','sadim-info-note');return el}
-dailySkyArticle=function(){return document.documentElement.lang==='fr'?build(sadimReadingTime(),sadimReadingActive?'today':'sky'):old()};personalOverview=function(a){return document.documentElement.lang==='fr'?build(Date.now(),'transits'):oldPersonal(a)};return (mode,a)=>document.documentElement.lang==='fr'?build(Date.now(),mode):mode==='natal'?document.createElement('div'):mode==='transits'&&getActiveProfile()?oldPersonal(a.length?a:profileTransits(Date.now())):old();
+let m=add(head,'div','','sadim-aspect-mast');const glyphs=add(m,'div','','daily-symbols');glyphs.setAttribute('aria-hidden','true');sadimCalligraphicGlyphs(glyphs,x);add(m,'h3',N[x.i]+' '+A[x.k][0]+' '+N[x.j]+(type==='personal'?(x.j===1||x.j===3?' natale':' natal'):''));
+ if(type==='personal')add(head,'small','Transit · '+N[x.i]+' en '+Z[x.za][0]+' / '+N[x.j]+' en '+Z[x.zb][0]+' à la naissance','sadim-natal-orb');
+ if(type==='natal'){
+  add(head,'small',Z[x.za][0]+' · '+Z[x.zb][0]+' · '+x.error.toFixed(2).replace('.',',')+'° d’orbe','sadim-natal-orb');
+  natalCriticalQuote(head,x,c);natalRich(b,x,c);return;
+ }
+ movingReading(b,x,c,type,long);
+ const live=x.pos,passage=x.m;
+ if(type!=='natal'&&(type==='personal'?x.i!==1:x.i!==1&&x.j!==1)){let span=slowSpan(x,c,type);if(span)b.append(span);}let tech=add(b,'details','','reading-tech');add(tech,'summary','Repères astrologiques');add(tech,'p',sadimCycles.label(passage,N,type==='personal'));
+ const dates=passageDates(x,c,type);
+ if(dates&&!(type==='personal'&&long))add(tech,'small',dates+' · '+consultationZone());
+ if(type==='sky')add(tech,'p',sadimCycles.meetingLine(passage)).style.whiteSpace='pre-line';add(tech,'p',N[x.i]+' en '+Z[x.za][0]+' · '+N[x.j]+' en '+Z[x.zb][0]+' · '+(x.exact?consultationTime(x.time):'orbe de '+x.error.toFixed(2).replace('.',',')+'°')+(type!=='natal'&&!x.exact?(' · '+passage.state):''));if(type==='personal'){add(tech,'p','Maison traversée · '+x.transitHouse+' · maison natale · '+x.natalHouse);let hs=uniq([...c.ruled(x.i),...c.ruled(x.j)]).filter(h=>h!==x.transitHouse&&h!==x.natalHouse);if(hs.length)add(tech,'p','Autres maisons gouvernées · '+hs.join(', '));if(x.j===c.lord||x.i===c.lord)add(tech,'small','Maître de l’année · '+N[c.lord]);}{let v=live;add(tech,'small','Dispositions · '+chainText(x.i,v)+' / '+chainText(x.j,type==='personal'?c.n:v));if(type==='personal'){let related=c.net.byPlanet[x.j].slice().sort((a,b)=>a.error-b.error);for(const y of related)add(tech,'small',titleOf(y)+' · '+sadimCycles.label(y.m,N));}let d=rankAspect(x,5);add(tech,'small',N[x.i]+' : '+d.da.label+' · '+N[x.j]+' : '+d.db.label+(type!=='personal'&&d.link?' · '+d.link:''));}}
+function build(t,mode){let c=ctx(t);c.sentences=new Set();c.pivots=new Set();const el=document.createElement('article');el.className='daily-editorial sadim-delineation sadim-mode-'+mode;let today=mode==='today',long=!today;add(el,'h2',today?'L’essentiel du ciel':mode==='sky'?'Ciel collectif':mode==='transits'?'Ciel personnel':'Thème de naissance');if(mode!=='natal'){if(c.n&&mode!=='sky')c.net=sadimCycles.chart(profileUTC(c.p),c.n);let sky=collective(t,c), per=mode==='sky'?[]:personal(t,c);if(today||mode==='sky'){let phase=((c.v[1]-c.v[0]+360)%360),ix=Math.floor((phase+22.5)%360/45),ph=['Nouvelle Lune','Premier croissant','Premier quartier','Gibbeuse croissante','Pleine Lune','Gibbeuse décroissante','Dernier quartier','Dernier croissant'];let l=add(el,'section','','sadim-lunar');add(l,'h3','Phase lunaire');l.prepend(moonDisc(phase));add(l,'h4',ph[ix]+' · Lune en '+Z[Math.floor(c.v[1]/30)][0], 'lunar-phase-name');
+if(today){const corpus=[["Sans lutte, il n’y a pas de progrès.", "Frederick Douglass", "West India Emancipation, 1857", "https://libraryweb.org/~digitized/books/Two_Speeches_by_Frederick_Douglass.pdf", [1, 2, 3], [0, 4, 7, 9]], ["Le pouvoir ne concède rien sans revendication.", "Frederick Douglass", "West India Emancipation, 1857", "https://home.nps.gov/frdo/learn/historyculture/thoughts-for-all-time.htm", [2, 4, 6], [0, 6, 7, 9]], ["La liberté est toujours la liberté de ceux qui pensent autrement.", "Rosa Luxemburg", "La Révolution russe, 1918", "https://www.rosalux.de/stiftung/rosa-luxemburg-1/on-the-russian-revolution", [0, 1, 4, 5], [2, 6, 8, 10]], ["Ne dites pas de mensonges.", "Amílcar Cabral", "Directive aux militants, 1965", "https://www.marxists.org/history/erol/periodicals/pamoja-venceremos/v03n03-feb-23-mar-09-1973-PV.pdf", [4, 6, 7], [2, 5, 7, 11]], ["Ne revendiquez pas de victoires faciles.", "Amílcar Cabral", "Directive aux militants, 1965", "https://www.marxists.org/history/erol/periodicals/pamoja-venceremos/v03n03-feb-23-mar-09-1973-PV.pdf", [3, 5, 6, 7], [1, 5, 9, 11]], ["Les gens luttent pour vivre mieux et en paix.", "Amílcar Cabral", "Directive aux militants, 1965 (extrait traduit)", "https://www.marxists.org/history/erol/periodicals/pamoja-venceremos/v03n03-feb-23-mar-09-1973-PV.pdf", [0, 1, 5], [1, 3, 6, 10, 11]], ["Chaque génération doit découvrir sa mission.", "Frantz Fanon", "Les Damnés de la terre, 1961 (extrait abrégé)", "https://api.pageplace.de/preview/DT0400.9781000887587_A46195223/preview-9781000887587_A46195223.pdf", [0, 1, 5, 7], [4, 8, 10]]];const z=Math.floor(c.v[1]/30),day=Math.floor(t/86400000);const ranked=corpus.map((q,i)=>({q,i,score:4*Number(q[4].includes(ix))+3*Number(q[5].includes(z))})).sort((a,b)=>b.score-a.score||((a.i+day%corpus.length+corpus.length)%corpus.length)-((b.i+day%corpus.length+corpus.length)%corpus.length));const q=ranked.find(e=>!natalCriticalQuotes.some(a=>a[1]===e.q[0])).q;const f=add(l,'figure','','sadim-lunar-maxim');add(f,'blockquote',q[2].includes('abrégé')?q[0]:'« '+q[0]+' »');const cap=add(f,'figcaption','');add(cap,'span',q[1]);const a=add(cap,'a',q[2].includes('traduit')?q[2]:q[2]+' · traduction française');a.href=q[3];a.target='_blank';a.rel='noopener noreferrer';}
+add(l,'small','Élongation · '+phase.toFixed(1).replace('.',',')+'° · Fraction éclairée ≈ '+Math.round((1-Math.cos(phase*Math.PI/180))*50)+' %','sadim-lunar-data');
+daySynthesis(l,c,sky,per,phase,today);
+if(today)add(el,'h2','Ciel collectif');let lunarSky=sky.filter(x=>x.i===1||x.j===1);if(lunarSky.length){add(l,'h4','Aspects lunaires','sadim-lunar-subhead');lunarSky.forEach(x=>card(l,x,c,'sky',long));}sky.filter(x=>x.i!==1&&x.j!==1).slice(0,long?9:5).sort((a,b)=>{if(!today)return 0;const speed=x=>Math.abs(x.m.rate);return speed(b)-speed(a)}).forEach(x=>card(el,x,c,'sky',long));cycleAppendix(c,el,l,today);}if(mode!=='sky'){if(today)add(el,'h2','Ciel personnel');if(!c.p)add(el,'p','Sélectionner un profil pour consulter les transits personnels.','sadim-info-note');else{if(c.lord>=0){let d=add(el,'details','','sadim-profection');add(d,'summary','Profection annuelle · '+N[c.lord]);prose(d,c,today?annual(c):'La maison '+(sadimAge(c.p,c.t)%12+1)+' est activée par profection. Les contacts qui impliquent '+subj(c.lord)+' reçoivent une priorité supplémentaire dans le classement.');}let lunar=el.querySelector('.sadim-lunar');if(!lunar&&per.some(x=>x.i===1)){lunar=add(el,'section','','sadim-lunar');add(lunar,'h3','Phase lunaire');let ph=(c.v[1]-c.v[0]+360)%360;lunar.prepend(moonDisc(ph));add(lunar,'h4',phaseName(ph)+' · Lune en '+Z[Math.floor(c.v[1]/30)][0],'lunar-phase-name');}if(lunar&&per.some(x=>x.i===1)){add(lunar,'h4','Transits lunaires personnels','sadim-lunar-subhead');per.filter(x=>x.i===1).slice(0,long?6:3).forEach(x=>card(lunar,x,c,'personal',long));}per.filter(x=>x.i!==1).slice(0,long?12:6).forEach(x=>card(el,x,c,'personal',long));if(!per.length)add(el,'p','Aucun contact majeur dans l’orbe retenu.','sadim-info-note');}}}else if(c.p){c.net=sadimCycles.chart(profileUTC(c.p),c.n,c.h);c.net.edges.sort((a,b)=>b.rank-a.rank||a.error-b.error).forEach(x=>card(el,x,c,'natal',true));}else add(el,'p','Enregistrer un profil pour lire les maisons et les maîtrises du thème de naissance.','sadim-info-note');return el}
+dailySkyArticle=function(){return document.documentElement.lang==='fr'?build(sadimReadingTime(),sadimReadingActive?'today':'sky'):old()};personalOverview=function(a){return document.documentElement.lang==='fr'?build(Date.now(),'transits'):oldPersonal(a)};return (mode,a)=>document.documentElement.lang==='fr'?build(sadimReadingTime(),mode):mode==='natal'?document.createElement('div'):mode==='transits'&&getActiveProfile()?oldPersonal(a.length?a:profileTransits(Date.now())):old();
 })();

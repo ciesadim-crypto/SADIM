@@ -19,3 +19,11 @@ Les lectures françaises sont dans modules/25-delineation.js. Chaque duo a une e
 Pour chaque version, modifier le nom du cache dans service-worker.js, le pied de page dans index.html et synchroniser les URL des ressources versionnées dans ces deux fichiers. Inclure les nouveaux fichiers utiles dans ASSETS. Conserver l’origine, le manifeste, les clés sadim-profiles-v1 et sadim-active-profile, IndexedDB, l’export et l’import. Ne jamais demander de supprimer les données du site. Tester à 390 et 1280 px avec un profil fictif, la navigation entre espaces, la lecture natale et le rechargement hors ligne. Si la conversation ne donne pas accès en écriture à GitHub, fournir un correctif applicable et signaler clairement ce qui reste à publier.
 
 En v23, vérifier les lectures sur plusieurs profils indépendants. Les exemples propres à une configuration dépendent des positions calculées et jamais de l’identité du profil. Tester aussi les autres combinaisons de signes, maisons et maîtrises.
+
+## V25 — Calculs et rédaction
+
+La v25 poursuit le travail de la v24 sur les phases orientées, les dispositaires communs et les aspects liés. Ne pas charger deux générateurs concurrents. Le lecteur français se trouve dans `modules/25-delineation.js`. Il utilise `modules/26-cycles.js` pour le mouvement et les dignités, `modules/27-lexique.js` pour les 120 lectures planète–signe et `library/philosophy.js` pour les citations. Conserver les textes en français distincts entre Aujourd’hui, SKY, TRANSITS et NATAL. Les consignes de mouvement restent dans SOMA. Ne jamais assembler deux noms de parties du corps pour en tirer une interprétation.
+
+Chaque titre reste lisible sans symboles. Seul le calque décoratif SVG derrière les titres d’aspects reçoit les glyphes. Le disque de la Lune a son propre espace avec un liseré lumineux. Conserver les tests de mise à jour hors connexion et les clés de stockage de la v24.
+
+Consulter [METHODE.md](METHODE.md) pour les conventions, les limites et la procédure de contrôle. Relancer les tests sur le site public après chaque publication.
