@@ -1,28 +1,28 @@
-@font-face{font-family:Space;src:url(fonts/space-grotesk.woff2);font-weight:300 700;font-display:swap}
-@font-face{font-family:Manrope;src:url(fonts/manrope.woff2) format("woff2");font-weight:200 800;font-display:swap}
-@font-face{font-family:Tajawal;src:url(fonts/tajawal.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Archivo;src:url(fonts/archivo.woff2);font-weight:300 700;font-display:swap}
+@font-face{font-family:Instrument;src:url(fonts/instrument-sans.woff2) format("woff2");font-weight:200 800;font-display:swap}
+@font-face{font-family:Alexandria;font-weight:100 900;src:url(fonts/alexandria.woff2) format("woff2");font-display:swap}
 @layer atmosphere{
 :root{
- --ink:#f2f5f8;--mist:#cad3df;--sans:Manrope,Tajawal,system-ui,sans-serif;
- --sadim-display:var(--sans)!important;--sadim-arabic:Tajawal,sans-serif!important;
- --veil:linear-gradient(155deg,#7bcfff18,#257aff0a 60%),#06256730;
- --metal:linear-gradient(165deg,#77dfff35,#1c74fb14 62%,#7bbcff24);
- --light:inset 0 1px 0 #f5faff52,inset 0 -1px 0 #cee6ff16,0 8px 26px #03091329;
- --glass-line:transparent!important;--ui-glass:#cddfff0c!important;
+ --ink:#f4f5f6;--mist:#d1d3d8;--sans:Instrument,Alexandria,system-ui,sans-serif;
+ --sadim-display:var(--sans)!important;--sadim-arabic:Alexandria,sans-serif!important;
+ --veil:linear-gradient(155deg,#aabbd018,#7284b20a 60%),#282f4530;
+ --metal:linear-gradient(165deg,#a7bccf35,#6b7eac14 62%,#aab7d024);
+ --light:inset 0 1px 0 #f9fafb52,inset 0 -1px 0 #dfe4ee16,0 8px 26px #090a0d29;
+ --glass-line:transparent!important;--ui-glass:#dfe3ed0c!important;
  color-scheme:dark
 }
-html,body{background:#061432!important}
-body{background:radial-gradient(ellipse 84% 43% at 18% 3%,#0b62c289,transparent),radial-gradient(ellipse 75% 45% at 96% 58%,#1469ec87,transparent),linear-gradient(152deg,#061938,#071739 60%,#053065) fixed!important;background-attachment:fixed!important;min-height:100dvh}
+html,body{background:#161922!important}
+body{background:radial-gradient(ellipse 84% 43% at 18% 3%,#4c5e8189,transparent),radial-gradient(ellipse 75% 45% at 96% 58%,#61739f87,transparent),linear-gradient(152deg,#181c26,#191c27 60%,#273043) fixed!important;background-attachment:fixed!important;min-height:100dvh}
 body::before,body::after{content:"";position:fixed;inset:-15%;z-index:0;pointer-events:none;filter:blur(28px);transform:rotate(-21deg)}
-body::before{background:radial-gradient(ellipse 46% 12% at 25% 27%,#7be6ff48,transparent),radial-gradient(ellipse 32% 24% at 65% 34%,#3088ff70,transparent),radial-gradient(ellipse 54% 17% at 65% 79%,#09aaff60,transparent)}
-body::after{background:radial-gradient(ellipse 60% 24% at 64% 5%,transparent 62%,#7adeff36 73%,transparent 85%),radial-gradient(ellipse 58% 25% at 44% 78%,transparent 64%,#4b9cff55 72%,transparent 86%)}
+body::before{background:radial-gradient(ellipse 46% 12% at 25% 27%,#aabfd048,transparent),radial-gradient(ellipse 32% 24% at 65% 34%,#798cb670,transparent),radial-gradient(ellipse 54% 17% at 65% 79%,#6081a860,transparent)}
+body::after{background:radial-gradient(ellipse 60% 24% at 64% 5%,transparent 62%,#a9bdd036 73%,transparent 85%),radial-gradient(ellipse 58% 25% at 44% 78%,transparent 64%,#8b9cbf55 72%,transparent 86%)}
 main,footer{position:relative;z-index:1}
 body:not(.projection) main{max-width:880px!important;padding:clamp(14px,4vw,36px)!important;margin:auto!important;box-sizing:border-box}
 body,body :where(*:not(svg,svg *)),body :where(input,button,select,textarea)::placeholder{font-family:var(--sans)!important;color:var(--ink)!important;font-style:normal!important}
 body{font-weight:390!important;-webkit-font-smoothing:antialiased}
 body :is(h1,h2,h3,h4,h5,h6,.section-title,.card-title,figcaption,summary,label,small,.soma-heading,.daily-head,.compose-head){text-align:center!important;text-wrap:balance;line-height:1.35!important;font-weight:440!important;letter-spacing:-.018em!important;text-transform:none!important;text-shadow:none!important}
-body h1{font-size:clamp(2rem,5.6vw,3.2rem)!important;font-weight:255!important;letter-spacing:.29em!important;padding-inline-start:.29em!important;margin-block:30px 12px!important;text-shadow:0 0 28px #cbe4ff55!important}
-body main>h1::before{font-family:Tajawal!important;opacity:.1!important;font-size:1.85em!important;font-weight:400!important}
+body h1{font-size:clamp(2rem,5.6vw,3.2rem)!important;font-weight:255!important;letter-spacing:.29em!important;padding-inline-start:.29em!important;margin-block:30px 12px!important;text-shadow:0 0 28px #dde3ed55!important}
+body main>h1::before{font-family:Alexandria!important;opacity:.1!important;font-size:1.85em!important;font-weight:400!important}
 body h2{font-size:clamp(1.45rem,3vw,2rem)!important;font-weight:345!important;margin-block:1.1em .85em!important}
 body h3{font-size:clamp(1.16rem,2.5vw,1.52rem)!important;font-weight:395!important}
 body :is(h4,h5,h6){font-size:1.04rem!important}
@@ -31,21 +31,21 @@ body :is(p,li,.fragment,.soma-reading,.soma-instruction,.compose-guide,.coach-ex
 body :is(.daily-editorial,.daily-essay,.atlas,.soma-card,details,.personal-transit,.compose-guide) p{font-size:clamp(1rem,1.7vw,1.075rem)!important;max-width:62ch!important;margin:1.25em auto!important}
 body :is([role=status],.daily-essay .natal-critical-quote *,blockquote,.sadim-lunar-maxim *,summary,.soma-step-head,.soma-aspectname,.compose-clock,#dailyHello){text-align:center!important;text-align-last:center!important}
 body blockquote{font-weight:325!important;letter-spacing:-.013em!important;font-size:clamp(1.08rem,2.2vw,1.3rem)!important;line-height:1.55!important}
-body a{color:#dceaf8!important;text-decoration-color:#b8cadd88;text-underline-offset:4px}
+body a{color:#e6e9ee!important;text-decoration-color:#c5c9d088;text-underline-offset:4px}
 body :is(button,input,select,textarea,summary){font:435 .91rem/1.32 var(--sans)!important;letter-spacing:-.008em!important;text-transform:none!important;text-align:center!important;border:none!important;box-sizing:border-box}
-body :is(button,input,select,textarea):not(.score-clip,.visual-bar){border-radius:22px!important;background:#56aeff16!important;box-shadow:none!important;backdrop-filter:none!important}
+body :is(button,input,select,textarea):not(.score-clip,.visual-bar){border-radius:22px!important;background:#92a4c316!important;box-shadow:none!important;backdrop-filter:none!important}
 body :is(input,select,textarea){max-width:100%;min-width:0!important;padding:11px!important;font-size:16px!important;text-align-last:center!important;min-height:44px;color-scheme:dark!important}
-body option{background:#263441!important}
+body option{background:#303237!important}
 body button:not(.score-clip,.visual-bar){min-height:43px!important;transition:background-color .24s,opacity .24s}
-body :is(button[aria-pressed=true],button[aria-expanded=true],button.primary,#profileSave):not(:disabled){background:linear-gradient(150deg,#35caff57,#125cef52)!important;color:#f3fcff!important;box-shadow:var(--light)!important}
+body :is(button[aria-pressed=true],button[aria-expanded=true],button.primary,#profileSave):not(:disabled){background:linear-gradient(150deg,#7d9ab757,#6070a152)!important;color:#f7f9fb!important;box-shadow:var(--light)!important}
 body :is(button[aria-pressed=true],button.primary,#profileSave) .mode-label{color:inherit!important}
 body button:disabled{opacity:.52}
-body :focus-visible{outline:2px solid #cae7ff!important;outline-offset:3px}
+body :focus-visible{outline:2px solid #dde3ec!important;outline-offset:3px}
 body :is(.langbar,#somaPanel,#composePanel,#poly,#single,.daily-editorial,.daily-essay,.daily-lunar,.sadim-lunar,.daily-head,.daily-scroll,.daily-grid,.soma-heading,.compose-head,.bridge-heading,.editor-heading,.daily-grid section,.natal-critical-quote,.sadim-lunar-maxim,.soma-steps,.soma-steps li,.soma-core,.soma-instruction,.soma-reading,.soma-anatomy,.soma-pole,.coach-example,.compose-guide,.visual-motif,.mobile-card-nav,summary){
  background:transparent!important;border:0!important;box-shadow:none!important;backdrop-filter:none!important}
 body :is(.daily-essay,.personal-transit,.reading-card,.soma-card,.atlas,.actioncard,.natal-grid,#astroBridge,#visualScore){margin:22px auto!important;box-sizing:border-box;max-width:100%;border:0!important;padding:clamp(14px,3vw,30px)!important;border-radius:26px!important;background:var(--veil)!important;box-shadow:none!important}
 body :is(.daily-essay,.daily-grid section) :is(section,.soma-card,.atlas,.daily-essay){background:transparent!important;padding-inline:0!important}
-body :is(details,details.utility){border:0!important;border-radius:20px!important;box-shadow:none!important;background:#409eff12!important;padding:0 14px!important;margin:10px auto!important}
+body :is(details,details.utility){border:0!important;border-radius:20px!important;box-shadow:none!important;background:#8497bb12!important;padding:0 14px!important;margin:10px auto!important}
 body details details{background:transparent!important;padding:0!important}
 body details[open]{padding-bottom:14px!important}
 body summary{list-style:none!important;display:flex!important;align-items:center;justify-content:center;gap:10px;min-height:46px!important;padding:10px 0!important;cursor:pointer}
@@ -62,7 +62,7 @@ body #modeButtons:not([hidden],.workspace-off){grid-template-columns:repeat(5,mi
 body :is(#workspaceNav,.soma-modes,#modeButtons)>button{
  position:relative!important;grid-column:auto!important;margin:0!important;padding:0 1px!important;border-radius:999px!important;max-width:none!important;width:100%!important;min-width:0!important;font-size:clamp(.65rem,2.7vw,.8rem)!important;letter-spacing:.045em!important;white-space:nowrap!important;overflow:visible!important
 }
-body :is(#workspaceNav,.soma-modes,#modeButtons)>button:not([aria-pressed=true]){background:transparent!important;box-shadow:none!important;color:#f1f5fa!important}
+body :is(#workspaceNav,.soma-modes,#modeButtons)>button:not([aria-pressed=true]){background:transparent!important;box-shadow:none!important;color:#f4f5f7!important}
 body :is(.mode-label,.langbar button){font-size:inherit!important;font-weight:510!important;letter-spacing:.05em!important;white-space:nowrap!important;color:inherit!important}
 body :is(#workspaceNav,#modeButtons,.soma-modes)>button::before,body :is(#modeButtons,.soma-modes)>button::after,body #dailyWelcomeOpen::after{display:none!important}
 body #dailyWelcomeOpen{display:block!important;width:fit-content!important;max-width:100%;padding:0 24px!important;margin:20px auto!important;min-height:42px!important;font-size:.74rem!important;letter-spacing:.09em!important}
@@ -74,15 +74,15 @@ body :is(#profileToggle,#profileClose,#dailyClose){border-radius:50%!important;m
 body :is(#somaBirthFields,.natal-grid):not([hidden],.workspace-off){display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:14px!important;margin:24px auto!important;max-width:570px!important}
 body :is(#somaBirthFields,.natal-grid) label{display:grid;gap:6px;min-width:0}
 body :is(dialog,#studioTimer,#somaTimer){
- color:var(--ink)!important;border:0!important;box-shadow:var(--light),0 30px 90px #0209157a!important;border-radius:30px!important;background:linear-gradient(150deg,#78bfff34,transparent 45%),#061a42b8!important;backdrop-filter:blur(36px) saturate(120%)!important;-webkit-backdrop-filter:blur(36px) saturate(120%)!important}
-dialog::backdrop{background:#050e1e70!important;backdrop-filter:blur(7px)!important}
+ color:var(--ink)!important;border:0!important;box-shadow:var(--light),0 30px 90px #090a0e7a!important;border-radius:30px!important;background:linear-gradient(150deg,#a8b6cf34,transparent 45%),#1b202db8!important;backdrop-filter:blur(36px) saturate(120%)!important;-webkit-backdrop-filter:blur(36px) saturate(120%)!important}
+dialog::backdrop{background:#0e101570!important;backdrop-filter:blur(7px)!important}
 body #profileForm h2{margin:0!important;font-size:1.46rem!important;text-align:center!important}
 body #profileForm .profile-row:first-child{display:grid!important;grid-template-columns:1fr auto 1fr!important;align-items:center}
 body #profileForm .profile-row:first-child h2{grid-column:2}
 body #profileClose{justify-self:end!important;max-width:40px!important}
 body #profileDelete{color:#ffc5c3!important}
-body .daily-essay .sadim-aspect-mast>h3{text-shadow:0 1px 6px #111e2c,0 0 11px #0b1626!important;font-weight:420!important}
-body .daily-essay .sadim-aspect-mast>.sadim-calligraphic{opacity:.32!important;filter:drop-shadow(0 0 7px #dcefffad)!important;gap:clamp(16px,5vw,36px)!important}
+body .daily-essay .sadim-aspect-mast>h3{text-shadow:0 1px 6px #1b1d22,0 0 11px #15171c!important;font-weight:420!important}
+body .daily-essay .sadim-aspect-mast>.sadim-calligraphic{opacity:.32!important;filter:drop-shadow(0 0 7px #e8ecf3ad)!important;gap:clamp(16px,5vw,36px)!important}
 body .sadim-calligraphic .sadim-ink{animation:none!important;stroke:currentColor!important}
 body .sadim-calligraphic svg{width:clamp(50px,15vw,68px)!important}
 body .sadim-calligraphic svg:nth-child(2){width:clamp(30px,8vw,42px)!important}
@@ -93,21 +93,21 @@ body :lang(ar){letter-spacing:0!important}
 @media(prefers-reduced-motion:no-preference){body .sadim-calligraphic svg .sadim-ink{animation:silverLight 12s ease-in-out infinite!important}}
 @media(max-width:640px){
  body dialog[open]:is(#dailyWelcome,#profileDialog){position:fixed!important;inset:auto 0 0!important;transform:none!important;width:100%!important;max-width:100%!important;max-height:92dvh!important;margin:0!important;border-radius:29px 29px 0 0!important;padding:16px 18px max(20px,env(safe-area-inset-bottom))!important;box-sizing:border-box!important}
- body dialog[open]::before{content:"";display:block;height:4px;width:38px;border-radius:4px;background:#dae6f473;margin:0 auto 12px}
+ body dialog[open]::before{content:"";display:block;height:4px;width:38px;border-radius:4px;background:#e3e6eb73;margin:0 auto 12px}
  body #dailyWelcome .daily-scroll{padding:0!important;min-height:0!important}
  body .daily-essay{padding:18px 15px!important}
  body :is(.daily-essay,.daily-editorial,.soma-card) p{font-size:.98rem!important}
  body #modeButtons .mode-label{font-size:clamp(.56rem,2.4vw,.7rem)!important;letter-spacing:.025em!important}
 }
-@media(hover:hover){body button:not([aria-pressed=true],:disabled):hover{background-color:#e2f3ff27!important}}
-@media(prefers-reduced-transparency:reduce){body :is(dialog,#workspaceNav,#modeButtons,.soma-modes,.daily-essay){background:#0d3062!important}}
+@media(hover:hover){body button:not([aria-pressed=true],:disabled):hover{background-color:#ecf0f527!important}}
+@media(prefers-reduced-transparency:reduce){body :is(dialog,#workspaceNav,#modeButtons,.soma-modes,.daily-essay){background:#2b3244!important}}
 }
 @layer atmosphere{
 body :is(.mode-nebula,.aspect-dust,.daily-essay>.stellar-nebula){display:none!important}
 body .sadim-aspect-mast>svg:not(.sadim-ink){display:none!important}
 body :is(.soma-modes,#modeButtons,#workspaceNav) button{transition:none!important;animation:none!important;text-shadow:none!important;filter:none!important;transform:none!important;opacity:1!important;overflow:hidden!important}
-body .soma-modes button:not([aria-pressed=true]),body #modeButtons button:not([aria-pressed=true]),body #workspaceNav button:not([aria-pressed=true]){color:#f3f8ff!important}
-body .soma-modes button[aria-pressed=true],body #modeButtons button[aria-pressed=true],body #workspaceNav button[aria-pressed=true]{color:#effbff!important}
+body .soma-modes button:not([aria-pressed=true]),body #modeButtons button:not([aria-pressed=true]),body #workspaceNav button:not([aria-pressed=true]){color:#f7f8fb!important}
+body .soma-modes button[aria-pressed=true],body #modeButtons button[aria-pressed=true],body #workspaceNav button[aria-pressed=true]{color:#f5f7f9!important}
 body .soma-modes button{font-size:clamp(.71rem,3vw,.83rem)!important}
 body :is(#dailyWelcomeOpen,.daily-head,.daily-scroll,.daily-grid,.sadim-lunar,.soma-heading,.natal-opening,.soma-card,.daily-essay,.daily-essay section,.reading-card,.atlas) :is(hr){display:none!important}
 
@@ -118,12 +118,12 @@ body #dailyWelcome .daily-head{padding:8px 0 16px!important;margin:0!important;b
 body #dailyWelcome .daily-head h2{margin:5px auto!important}
 body #dailyWelcome .daily-head small{letter-spacing:.12em!important;font-size:.7rem!important}
 body :is(.daily-essay,.soma-heading,.soma-instruction,.soma-pole,.soma-card,.natal-opening,.soma-core,.soma-steps,.soma-steps li,.soma-reading,.compose-head,.bridge-heading,.editor-heading,.daily-scroll) > :is(h2,h3,h4,header,summary){border:0!important;background:transparent!important}
-body .daily-essay .natal-exercise,body .daily-essay .reading-tech{background:#409eff12!important}
+body .daily-essay .natal-exercise,body .daily-essay .reading-tech{background:#8497bb12!important}
 body .langbar button[data-lang]{font-size:11.5px!important;font-weight:535!important}
 body #profileToggle{overflow:hidden!important}
 body #profileForm label{gap:8px!important}
 body #profileForm input,body #profileForm select{width:100%!important;box-sizing:border-box}
-body .langbar .consultation-settings select{border:0!important;background-color:#ebf5ff12!important}
+body .langbar .consultation-settings select{border:0!important;background-color:#f2f4f812!important}
 body #studioTimerDock #studioTimerToggle{font-size:14px!important;font-variant-numeric:tabular-nums}
 body :is(#somaTimer,#studioTimer) button{font-size:.9rem!important}
 body .compose-guide,body #composePanel :is(.visual-motif,.reading-card){padding:16px!important;box-sizing:border-box}
@@ -144,9 +144,9 @@ body.projection main>:not(#poly),body.projection footer,body #dailyWelcomeOpen:i
 body #studioTimerDock #studioTimer[hidden]{display:none!important}
 }
 @layer atmosphere{
-:root{--ink:#eff9ff;--mist:#c0ddfa;--light:inset 0 1px 0 #bef2ff57,inset 0 -1px 0 #5edaff26,0 7px 20px #020b2b30}
-body :is(h1,h2,h3,h4,h5,summary,.mode-label,.soma-aspectname,.aspectname,.langbar button,.soma-modes button){font-family:Space,Tajawal,sans-serif!important}
-body h1{letter-spacing:.26em!important;font-weight:300!important;text-shadow:0 0 14px #5bd6ffad,0 0 36px #108aff90!important}
+:root{--ink:#f5f7f9;--mist:#d5dbe5;--light:inset 0 1px 0 #d5dfe857,inset 0 -1px 0 #97b0c626,0 7px 20px #11131c30}
+body :is(h1,h2,h3,h4,h5,summary,.mode-label,.soma-aspectname,.aspectname,.langbar button,.soma-modes button){font-family:Archivo,Alexandria,sans-serif!important}
+body h1{letter-spacing:.26em!important;font-weight:300!important;text-shadow:0 0 14px #95aec5ad,0 0 36px #657eaa90!important}
 body :is(h2,h3){font-weight:400!important}
 body :is(.langbar button,#workspaceNav button,#modeButtons button,.soma-modes button,#dailyWelcomeOpen,button.sadim-stellar-button){isolation:isolate;position:relative;overflow:hidden!important}
 body :is(#workspaceNav,#modeButtons,.soma-modes,#dailyWelcomeOpen){backdrop-filter:blur(13px) saturate(155%)!important;-webkit-backdrop-filter:blur(13px) saturate(155%)!important}
@@ -154,25 +154,25 @@ body #workspaceNav>button[data-planet-glyph]{min-height:62px!important}
 body #workspaceNav>button[data-planet-glyph]::after,body #dailyWelcome button[data-planet-glyph]::after{
  content:""!important;display:block!important;position:absolute!important;inset:0!important;margin:auto!important;
  width:48px!important;height:48px!important;mask:var(--planet-mask) center/contain no-repeat!important;
- -webkit-mask:var(--planet-mask) center/contain no-repeat!important;background:#beefff!important;
+ -webkit-mask:var(--planet-mask) center/contain no-repeat!important;background:#d5dfe8!important;
  opacity:.36!important;z-index:-1!important;pointer-events:none!important;transform:none!important
 }
-body #workspaceNav>button[data-planet-glyph][aria-pressed=true]::after{opacity:.76!important;background:#d7ffff!important}
-body #workspaceNav>button .mode-label{position:relative!important;z-index:1!important;text-shadow:0 1px 4px #00225c,0 0 5px #001e56!important}
+body #workspaceNav>button[data-planet-glyph][aria-pressed=true]::after{opacity:.76!important;background:#e5edf1!important}
+body #workspaceNav>button .mode-label{position:relative!important;z-index:1!important;text-shadow:0 1px 4px #21283b,0 0 5px #1f2537!important}
 body :is(#workspaceNav,.soma-modes,#modeButtons) button,body button.sadim-stellar-button{transition:background-color .45s ease,color .35s ease,box-shadow .5s ease,text-shadow .45s ease!important}
 body :is(button.sadim-stellar-button,#dailyWelcomeOpen)>svg.sadim-button-stars{
  display:block!important;position:absolute!important;inset:0!important;z-index:-2!important;
  width:100%!important;height:100%!important;pointer-events:none!important;
- background:radial-gradient(ellipse 38% 80% at 34% 45%,#60eaff77,transparent),radial-gradient(ellipse 43% 80% at 65% 65%,#2082ffba,transparent);
+ background:radial-gradient(ellipse 38% 80% at 34% 45%,#98b4c777,transparent),radial-gradient(ellipse 43% 80% at 65% 65%,#6f84b0ba,transparent);
  opacity:0!important;transition:opacity .55s ease!important
 }
 body :is(button[aria-pressed=true],button[aria-selected=true],button[aria-checked=true],button[aria-expanded=true],#dailyWelcomeOpen)>svg.sadim-button-stars{opacity:.95!important}
 body :is(button[aria-pressed=true],button[aria-selected=true],button[aria-checked=true],button[aria-expanded=true],#dailyWelcomeOpen){
- color:#f4ffff!important;background-color:#158eff3b!important;box-shadow:inset 0 1px 1px #adf6ff9e,inset 0 0 17px #2ab2ff45,0 0 18px #008cff3b!important;
- text-shadow:0 0 3px #fff9,0 0 7px #7effff,0 0 17px #4fbfff!important
+ color:#f8fafb!important;background-color:#6881ac3b!important;box-shadow:inset 0 1px 1px #cad8e29e,inset 0 0 17px #7691b345,0 0 18px #5b77a43b!important;
+ text-shadow:0 0 3px #fff9,0 0 7px #acc5d1,0 0 17px #8da4c1!important
 }
 body #workspaceNav>button[aria-pressed=true] .mode-label,body button[aria-pressed=true] .mode-label{
- color:#fff!important;text-shadow:0 1px 3px #00286e,0 0 5px #bbffff,0 0 13px #78faff!important
+ color:#fff!important;text-shadow:0 1px 3px #273047,0 0 5px #d3e0e7,0 0 13px #a8c1cf!important
 }
 body :is(.sadim-aspect-mast,.light-title){
  display:grid!important;place-items:center!important;position:relative!important;isolation:isolate!important;
@@ -181,20 +181,20 @@ body :is(.sadim-aspect-mast,.light-title){
 }
 body :is(.sadim-aspect-mast,.light-title)>.daily-symbols{
  position:absolute!important;inset:0!important;display:flex!important;align-items:center!important;justify-content:center!important;
- z-index:0!important;gap:clamp(17px,5vw,34px)!important;color:#e1fcff!important;opacity:.74!important;
- filter:drop-shadow(0 0 1px #f5ffff) drop-shadow(0 0 4px #86eaff) drop-shadow(0 0 10px #2eacff)!important;
+ z-index:0!important;gap:clamp(17px,5vw,34px)!important;color:#ecf1f4!important;opacity:.74!important;
+ filter:drop-shadow(0 0 1px #f9fbfb) drop-shadow(0 0 4px #b1c5d4) drop-shadow(0 0 10px #7892b5)!important;
  pointer-events:none!important;padding:0!important;margin:0!important;transform:none!important
 }
-body :is(.sadim-aspect-mast,.light-title)>.daily-symbols.sadim-calligraphic{opacity:.74!important;filter:drop-shadow(0 0 1px #f5ffff) drop-shadow(0 0 4px #86eaff) drop-shadow(0 0 10px #2eacff)!important}
+body :is(.sadim-aspect-mast,.light-title)>.daily-symbols.sadim-calligraphic{opacity:.74!important;filter:drop-shadow(0 0 1px #f9fbfb) drop-shadow(0 0 4px #b1c5d4) drop-shadow(0 0 10px #7892b5)!important}
 body :is(.sadim-aspect-mast,.light-title)>.daily-symbols svg{width:clamp(54px,16vw,76px)!important;height:auto!important;max-width:26%!important;overflow:visible!important;opacity:1!important;filter:none!important}
 body :is(.sadim-aspect-mast,.light-title)>.daily-symbols svg:nth-child(2){width:clamp(34px,11vw,52px)!important}
 body .sadim-calligraphic svg .sadim-ink{stroke-width:1.02!important;stroke-linejoin:round!important;stroke-linecap:round!important;fill:none!important;filter:none!important}
 body :is(.sadim-aspect-mast,.light-title)>:is(h3,h4,.aspectname,.soma-aspectname){
  position:relative!important;z-index:1!important;margin:0!important;padding:0!important;line-height:1.32!important;text-align:center!important;
- color:#fff!important;text-shadow:0 0 3px #001430,0 1px 5px #001430,0 0 8px #001638,0 0 15px #002653!important
+ color:#fff!important;text-shadow:0 0 3px #11151f,0 1px 5px #11151f,0 0 8px #141924,0 0 15px #1d2536!important
 }
 body .light-legend{font-size:.9rem!important;letter-spacing:.05em!important;color:var(--mist)!important;margin:10px auto!important}
-body .daily-essay .sadim-aspect-mast>h3{font-weight:460!important;text-shadow:0 0 3px #001430,0 1px 5px #001430,0 0 8px #001638,0 0 15px #002653!important}
+body .daily-essay .sadim-aspect-mast>h3{font-weight:460!important;text-shadow:0 0 3px #11151f,0 1px 5px #11151f,0 0 8px #141924,0 0 15px #1d2536!important}
 body .daily-essay .sadim-aspect-mast>.daily-symbols.sadim-calligraphic{opacity:.72!important}
 @keyframes tide{from{transform:rotate(-21deg) translate(-3%,0) scale(1)}to{transform:rotate(-12deg) translate(4%,5%) scale(1.09)}}
 @keyframes ripple{from{transform:translate(-6%,3%) scale(1.12)}to{transform:translate(6%,-4%) scale(1.32)}}
@@ -207,14 +207,14 @@ body .daily-essay .sadim-aspect-mast>.daily-symbols.sadim-calligraphic{opacity:.
  body .sadim-calligraphic svg .sadim-ink{animation:shimmer 9s ease-in-out infinite!important}
  body :is(#somaPanel,#composePanel,#poly,.sadim-delineation,details[open]>:not(summary)){animation:emergence .36s ease-out!important}
 }
-@media(prefers-reduced-transparency:reduce){body :is(dialog,#workspaceNav,#modeButtons,.soma-modes,.daily-essay){background:#0b2754!important}}
+@media(prefers-reduced-transparency:reduce){body :is(dialog,#workspaceNav,#modeButtons,.soma-modes,.daily-essay){background:#252b3a!important}}
 }
 @layer atmosphere{
 body .langbar .consultation-settings select{padding:0 4px!important;line-height:normal!important;text-overflow:ellipsis!important}
 body #workspaceNav>button .mode-label{font-size:clamp(.73rem,3.1vw,.88rem)!important;font-weight:540!important}
 body #workspaceNav>button[data-planet-glyph][aria-pressed=true]::after{opacity:.58!important}
-body #workspaceNav>button[data-planet-glyph]::after{filter:drop-shadow(0 0 3px #85dfff)!important}
-body #workspaceNav>button[aria-pressed=true] .mode-label{ text-shadow:0 1px 3px #00245e,0 0 4px #00245e,0 0 9px #7dfaff!important}
+body #workspaceNav>button[data-planet-glyph]::after{filter:drop-shadow(0 0 3px #b0c2d4)!important}
+body #workspaceNav>button[aria-pressed=true] .mode-label{ text-shadow:0 1px 3px #21293d,0 0 4px #21293d,0 0 9px #abc4d1!important}
 body button.sadim-stellar-button{clip-path:inset(0 round 22px)}
 body button.sadim-stellar-button:focus-visible{outline-offset:-3px!important}
 body button.sadim-stellar-button svg.sadim-button-stars{overflow:hidden!important}
@@ -223,4 +223,31 @@ body .daily-essay .sadim-aspect-mast>.daily-symbols.sadim-calligraphic{opacity:.
 body .light-title>.daily-symbols.sadim-calligraphic{display:flex!important;opacity:.74!important}
 body .light-title>h3{font-size:clamp(1rem,2.2vw,1.25rem)!important}
 @media(prefers-reduced-motion:reduce){body .stellar-particle,body .sadim-ink,body .sadim-button-stars,body dialog[open]{animation:none!important}}
+}
+@layer atmosphere {
+body{background:radial-gradient(ellipse 74% 65% at 15% 24%,#485e7773,transparent),radial-gradient(ellipse 64% 56% at 92% 76%,#4a537553,transparent),linear-gradient(154deg,#192536,#101a2b 60%,#19283d) fixed!important;background-attachment:fixed!important}
+body::before{background:radial-gradient(ellipse 45% 16% at 18% 28%,#90b6bd33,transparent),radial-gradient(ellipse 52% 17% at 50% 42%,#8897bc35,transparent),radial-gradient(ellipse 42% 13% at 70% 57%,#b29aba2b,transparent),radial-gradient(ellipse 45% 17% at 60% 70%,#79a2ad2f,transparent)!important;filter:blur(30px)}
+body::after{background:radial-gradient(ellipse 59% 25% at 44% 64%,transparent 51%,#b0d8d518 59%,#aaafda27 68%,#caadc71a 72%,transparent 84%)!important;filter:blur(14px)}
+:root{--veil:linear-gradient(132deg,#beccde0e,#a8b2dd06 46%,#abadde0e),#101e322b;--metal:linear-gradient(132deg,#bddce320,#b2bce412 50%,#cea8ca14);--light:inset 0 1px #d9eaf941,inset 0 -1px #b9d1e61b,0 8px 28px #0b122322}
+body :is(button[aria-pressed=true],button[aria-selected=true],button[aria-expanded=true],button[aria-checked=true],#dailyWelcomeOpen,#profileSave,button.primary):not(:disabled){
+ background:linear-gradient(125deg,#b0ced537,#93a8d225 58%,#bdabc635)!important;
+ box-shadow:inset 0 1px #dceeff61,inset 0 0 14px #9cbbe524,0 0 14px #accdff1a!important;text-shadow:0 0 7px #daeaff9c,0 0 14px #c5d8ff8f!important}
+body button.sadim-stellar-button>svg.sadim-button-stars,body #dailyWelcomeOpen>svg.sadim-button-stars{
+ background:radial-gradient(ellipse at 28% 35%,#b2e8e74a,transparent 52%),radial-gradient(ellipse at 70% 58%,#c1b7ed42,transparent 64%)!important}
+body .sadim-button-stars circle{opacity:.52}
+body #workspaceNav>button[data-planet-glyph]::after{width:41px!important;height:41px!important;opacity:.33!important;background:#e0ebff!important;filter:drop-shadow(0 0 4px #cbdafc)!important}
+body #workspaceNav>button[data-planet-glyph][aria-pressed=true]::after{opacity:.54!important}
+body #workspaceNav>button .mode-label,body #workspaceNav>button[aria-pressed=true] .mode-label{font:470 .74rem Archivo,Alexandria,sans-serif!important;letter-spacing:.085em!important;text-shadow:0 1px 4px #101931,0 0 10px #deeaffaa!important}
+body h1{letter-spacing:.32em!important;font-weight:230!important}
+body h2,body h3{font-family:Archivo,Alexandria,sans-serif!important;letter-spacing:.01em!important;font-weight:350!important}
+body :is(.daily-essay,.daily-editorial) p{font-weight:420!important;line-height:1.77!important}
+body .daily-essay .sadim-aspect-mast>.daily-symbols.sadim-calligraphic,body .light-title>.daily-symbols.sadim-calligraphic,body .sadim-aspect-mast>.daily-symbols.sadim-calligraphic{
+ color:#f4f6ff!important;opacity:.67!important;gap:clamp(26px,8.5vw,46px)!important;
+ filter:drop-shadow(0 0 1px #f4faffbb) drop-shadow(0 0 4px #cadaffba) drop-shadow(0 0 9px #b3abd881)!important}
+body :is(.sadim-aspect-mast,.light-title)>.daily-symbols.sadim-calligraphic svg{width:clamp(48px,13.5vw,64px)!important;max-width:23%!important}
+body :is(.sadim-aspect-mast,.light-title)>.daily-symbols.sadim-calligraphic svg:nth-child(2){width:clamp(34px,9.5vw,44px)!important}
+body .sadim-calligraphic svg .sadim-ink{stroke-width:.88!important}
+body .daily-essay .sadim-aspect-mast>h3,body .light-title>:is(h3,h4,.aspectname,.soma-aspectname){font-weight:410!important;text-shadow:0 1px 3px #0d1829,0 0 6px #0d1829,0 0 12px #111e30!important}
+body .daily-essay .sadim-aspect-mast>h3{font-size:clamp(1.1rem,4.6vw,1.42rem)!important}
+body dialog[open]{background:linear-gradient(125deg,#93b7c630,#969ec529 50%,#a487b529),#101c31ba!important}
 }

@@ -114,17 +114,31 @@ const questions=['Que voudrais-tu laisser paraître avant même de parler ?','Qu
 const signs=['cherche une réponse dans le premier geste','prend le temps de reconnaître ce qui tient','avance en comparant plusieurs versions d’une histoire','s’oriente à partir des traces laissées par le passé','a besoin de donner une forme visible à son élan','repère le détail qui change la qualité d’un geste','cherche la juste distance entre deux positions','reste sensible à ce qui se joue sous les apparences','met ses intuitions à l’épreuve d’un horizon plus vaste','mesure la solidité d’un choix à ce qu’il devient avec le temps','interroge les conventions du groupe','perçoit les nuances qui échappent aux distinctions trop nettes'];
 const planet=i=>['Le Soleil','La Lune'][i]||N[i];
 const pair=x=>[Math.min(x.i,x.j),Math.max(x.i,x.j)].join('');
+const stakes=[
+'la liberté de paraître sans devoir justifier son allure',
+'la part du revenu dont on dispose sans rendre de comptes',
+'la parole qui fait autorité parmi les proches',
+'le droit de rester dans un logement ou de le quitter',
+'le temps et les moyens nécessaires pour jouer, aimer ou créer',
+'la répartition des tâches pénibles et des temps de repos',
+'la possibilité de renégocier les termes d’un contrat',
+'la responsabilité de celles et ceux qui se portent garants',
+'la légitimité accordée à certains savoirs et refusée à d’autres',
+'la distance entre le titre que l’on porte et le pouvoir de décider',
+'la manière dont un collectif distribue ses ressources',
+'les conditions dans lesquelles on peut se retirer ou se retrouver isolé'];
+const regions=['le visage','la gorge','les mains','la poitrine','le dos','le ventre','les lombaires','le bassin','les cuisses','les genoux','les chevilles','les pieds'];
 function angleReading(x){
- const a=verbs[x.i],b=verbs[x.j];
- if(x.i===x.j)return ['Le cycle revient à son point de départ.','À mi-parcours, la situation offre un autre point de vue sur le choix initial.','Le carré met à l’épreuve la manière dont tu as commencé ce cycle.','Le trigone facilite la reprise d’un élan déjà familier.','Le sextile ouvre une occasion de reprendre le fil.'][x.k];
+ const a=regions[x.za],b=regions[x.zb];
+ const image=a===b?'Un même foyer pour deux impulsions, '+a+'.':'Le mouvement passe entre '+a+' et '+b+'.';
  return [
- 'Dans la conjonction, vouloir '+a+' revient souvent à vouloir '+b+'. Comment reconnais-tu le moment où ces deux envies se séparent ?',
- 'L’opposition peut distribuer les rôles entre deux personnes. Si tu tiens à '+a+', qui se charge de rappeler qu’il faut aussi '+b+' ?',
- 'Le carré se fait sentir quand tu dois '+a+' au moment même où tu voudrais '+b+'. Quel élan prend habituellement le dessus ?',
- 'Le trigone rend le passage si naturel que tu pourrais à peine le remarquer. Il te suffit parfois de '+a+' pour pouvoir '+b+'.',
- 'Le sextile laisse une marge de choix. Quel geste te permettrait à la fois de '+a+' et de '+b+' ?',
- 'Le quinconce demande de fréquents réglages. Ce qui t’aide à '+a+' peut compliquer les choses quand vient le moment de '+b+'.'
- ][x.k].replace(/\b(de|que) ([aeioué])/g,(_,w,v)=>w.slice(0,-1)+'’'+v)
+ 'La conjonction concentre deux fonctions dans un même geste. Celui qui en donne le signal peut aussi en imposer le rythme. '+image,
+ 'L’opposition met en regard deux positions. Si la même personne doit toujours céder du terrain, le compromis finit par se lire dans la posture. '+image,
+ 'Dans le carré, deux directions se contrarient. Qui peut interrompre le mouvement et qui doit en absorber le choc ? '+image,
+ 'Le trigone laisse circuler le mouvement entre '+a+' et '+b+'. Une aisance acquise très tôt peut sembler naturelle au point de faire oublier les appuis dont elle dépend.',
+ 'Le sextile permet un relais entre '+a+' et '+b+'. Le partage de l’effort dépend d’une liberté très concrète, celle de pouvoir refuser son tour sans perdre sa place.',
+ 'Le quinconce déplace l’effort par petites corrections entre '+a+' et '+b+'. Une organisation peut paraître stable aussi longtemps que quelqu’un s’adapte en silence.'
+ ][x.k];
 }
 function natalRich(b,x,c){
  const ha=c.h.house(c.n[x.i]),hb=c.h.house(c.n[x.j]),scene=h=>scenes[h-1];
@@ -140,51 +154,37 @@ function natalRich(b,x,c){
  '78-0-9-9-6-6':'La conjonction d’Uranus et de Neptune en Capricorne appartient à une génération. La maison 6 lui donne ici un lieu d’expression très proche, celui du travail ordinaire. Pour juger de la liberté promise par une organisation, regarde sa façon de traiter les imprévus, la fatigue et les temps de pause.',
 
  '13-4-7-9-4-6':'Avec la Lune en Scorpion en maison 4, une part de l’intimité peut tenir à ce qu’on s’autorise à taire. Vénus en Capricorne, en maison 6, donne du poids aux preuves discrètes et répétées. Le sextile prend vie lorsqu’un arrangement très concret, comme se relayer pour prendre soin d’un proche, permet enfin de baisser la garde chez soi.',
- '17-4-7-9-4-6':'La Lune en Scorpion en maison 4 peut tenir farouchement à la protection de la vie privée. Uranus en Capricorne en maison 6 cherche la faille dans un emploi du temps apparemment immuable. Le sextile suggère une expérience à petite échelle. Que changerait, chez toi, le simple fait de décider de tes heures de disponibilité ?',
+ '17-4-7-9-4-6':'La Lune en Scorpion en maison 4 peut tenir farouchement à la protection de la vie privée. Uranus en Capricorne en maison 6 cherche la faille dans un emploi du temps apparemment immuable. Le sextile ouvre une brèche lorsque des collègues obtiennent ensemble le droit de choisir leurs horaires.',
  '18-4-7-9-4-6':'Entre la maison 4 et la maison 6, la frontière entre l’atmosphère du foyer et celle du travail peut être poreuse. La Lune en Scorpion retient une impression, Neptune en Capricorne lui cherche une forme. Le sextile peut trouver son expression dans un rituel de passage, comme marcher un moment en silence avant de rentrer.',
  '05-0-8-8-5-5':'En Sagittaire, le Soleil et Jupiter partagent la maison 5. Le plaisir de jouer peut devenir une manière de penser à voix haute. Dans une improvisation, par exemple, une intuition assez légère pour être essayée se change en conviction au contact du public. La conjonction rend plus délicat le moment où il faudrait abandonner une idée qui a séduit tout le monde.',
  '37-0-9-9-6-6':'Avec cette conjonction en Capricorne en maison 6, la liberté amoureuse se négocie jusque dans les horaires et les gestes répétés. Un accord très précis sur le temps de chacun peut donner au désir une part d’imprévu que la disponibilité permanente lui enlève.'
  };
- if(special[signature])p(special[signature]);
- else{
-  // Lieu concret d'expression : une scène commune, plutôt que l'empilement de deux portraits planétaires.
-  const source=scene(ha),destination=scene(hb);
-  const terrains=[
-   'Une scène suffit parfois à rendre cette configuration lisible : ',
-   'Observe ce qui se passe dans ',
-   'La tension n’est pas abstraite : elle peut se rencontrer dans '
-  ];
-  const commun=ha===hb;
-  if(commun){
-   p('En '+Z[x.za][0]+(x.za===x.zb?'':' et '+Z[x.zb][0])+', '+N[x.i]+' et '+N[x.j]+' se rencontrent autour de '+source+'. '+[
-    'Lorsque les deux fonctions interviennent au même endroit, il devient difficile de savoir laquelle conduit le geste et laquelle lui prête ses moyens.',
-    'La maison commune ne les rend pas identiques : ce que l’une réclame peut contredire ce que l’autre cherche à préserver.',
-    'Le désaccord peut se jouer à l’intérieur d’une seule décision, sans adversaire désigné.',
-    'Leur accord apparent mérite aussi d’être interrogé : qui bénéficie réellement de la facilité du geste ?',
-    'Leur rencontre exige un lieu où la possibilité d’agir puisse être discutée plutôt que supposée.'
-   ][x.k]+' '+questions[ha-1]);
-  }else{
-   const liaison=[
-    'Quand un même engagement réclame ces deux ressources, quelle part de chacune peux-tu encore distinguer ?',
-    'Ce qui semble être une opposition de caractères peut aussi être une répartition inégale du droit de décider.',
-    'Entre ces deux lieux, les contraintes sont parfois matérielles : temps, espace, argent ou disponibilité. Qui en supporte le coût ?',
-    'Une aisance dans un domaine peut masquer le travail nécessaire dans l’autre. Qui rend cette circulation possible ?',
-    'La possibilité de coopérer ne signifie pas qu’un accord existe déjà. Quelle négociation serait nécessaire ?'
-   ][x.k];
-   p('Deux scènes se répondent : '+source+' et '+destination+'. '+liaison+' '+questions[hb-1]);
-  }
-  // La modalité de l’aspect et le style des signes restent des facteurs distincts.
-  const passage=angleReading(x);
-  const style=x.za===x.zb
-   ? 'Leur signe commun, '+Z[x.za][0]+', '+signs[x.za]+'.'
-   : N[x.i]+' en '+Z[x.za][0]+' '+signs[x.za]+', tandis que '+N[x.j]+' en '+Z[x.zb][0]+' '+signs[x.zb]+'.';
-  p(passage+' '+style);
- }
  const l=R[x.za],r=R[x.zb],home=i=>c.h.house(c.n[i]);
- if(l===r&&!special[signature])p(planet(l)+' gouverne '+(x.za===x.zb?'ce signe':'ces deux signes')+'. En maison '+home(l)+', '+(l===1?'elle':'cette planète')+' ramène la question vers un point précis de ton expérience, '+scene(home(l))+'.');
- else if(l!==r&&l===x.j&&r===x.i)p('Chacune des deux planètes séjourne dans le signe gouverné par l’autre. Cette réception mutuelle donne à chacune un moyen de répondre à l’autre avec ses propres ressources.');
+ const close={
+ '13':'Dans ce relais, un détail compte. La personne qui tient le calendrier des visites, prévoit les repas et trouve un remplacement reste de garde même les jours où elle ne vient pas. Du bassin aux genoux, le poids change d’appui bien avant de quitter le corps.',
+ '17':'Une astreinte payée à l’un peut supposer la disponibilité gratuite d’un autre au foyer. Le temps de travail se mesure aussi à cette seconde horloge. Au premier appel, les genoux se déplient déjà, le bassin quitte la chaise avant même que la réponse soit donnée.',
+ '18':'Le trajet du retour a sa durée propre. Quand il faut enchaîner deux services, l’un payé et l’autre domestique, cette durée disparaît des comptes. Le bassin garde la cadence du premier trajet alors que les genoux amorcent déjà le suivant.',
+ '05':'Jupiter en domicile accueille le Soleil en Sagittaire. La liberté de prendre toute la place repose parfois sur une convention tacite du groupe. Les cuisses donnent l’impulsion du saut. Qui dispose encore de l’espace nécessaire pour prendre son élan après le premier passage ?',
+ '24':'Mars est exalté en Capricorne. Sa force d’exécution donne du tranchant à Mercure. Une instruction lancée sur une seule expiration peut régler la cadence de dix autres corps. Les genoux plient au signal, bien avant que la voix qui commande ait repris son souffle.',
+ '46':'Saturne gouverne ici le signe de Mars. Le créancier peut donc peser sur la cadence du travail jusque dans le choix des horaires. Des genoux aux pieds, la différence entre tenir debout et piétiner tient parfois au droit de prendre une pause.',
+ '79':'Dans le passage des genoux aux cuisses, la flexion prépare le bond. Si quelques personnes assurent tous les préparatifs, la liberté d’improviser revient toujours aux mêmes.',
+ '38':'La fatigue de rester à genoux pour finir un ourlet donne une mesure du travail que l’enchantement du vêtement achevé efface. Dans les métiers du soin comme dans la vie intime, la vocation sert parfois à justifier la gratuité.',
+ '39':'Le générique peut laisser hors champ des journées entières de préparation. Entre les genoux qui amortissent et les cuisses qui propulsent, le saut rend surtout visible l’instant de l’envol.',
+ '78':'Un horaire dit flexible peut laisser à l’employeur seul le choix de le modifier. Dans la suspension d’un geste, les genoux restent fléchis. L’attente aussi mobilise de la force.',
+ '37':'Deux personnes peuvent convenir de se retrouver à la sortie du travail. Celle qui ignore à quelle heure elle sera libérée risque de passer pour la moins engagée. Les genoux déjà tournés vers la porte, elle attend encore qu’on la relève.'
+ };
+ if(special[signature]){
+  p(special[signature]);p(close[key]);
+ }else{
+  p(planet(x.i)+' en '+Z[x.za][0]+' et '+planet(x.j).replace(/^L([ae]) /,'l$1 ')+' en '+Z[x.zb][0]+(ha===hb?' se rencontrent en maison '+ha+'. Leur terrain commun est celui de '+scene(ha)+'.':' relient les maisons '+ha+' et '+hb+'. Dans ce passage, '+scene(ha)+' peut modifier '+scene(hb)+'.'));
+  p(angleReading(x));
+ }
+ if(l!==r&&l===x.j&&r===x.i)p('Chaque planète occupe le domicile de l’autre. Cette réception mutuelle rend leurs moyens d’action interdépendants, même lorsque leurs intérêts divergent.');
  else if(key==='13'&&l===4&&r===6&&home(l)===6&&home(r)===8)p('Mars, maître du Scorpion, rejoint Vénus en maison 6. Saturne, maître du Capricorne, se trouve en maison 8. Derrière la question de savoir qui prend soin de qui, une autre se dessine. Qui fournit le temps, qui engage ses ressources et qui se sent ensuite en dette ?');
- if(special[signature]&&key==='05')p('Jupiter est chez lui en Sagittaire. Il accueille aussi le Soleil dans son signe. Quand tu transmets ce que tu aimes, quelle place reste-t-il pour le jeu gratuit, celui dont personne ne tirera de leçon ?');
+ else if(!special[signature]){
+  const ruler=l===r?planet(l)+' gouverne '+(x.za===x.zb?'ce signe':'les deux signes'):planet(l)+' gouverne le premier signe et '+planet(r).replace(/^L([ae]) /,'l$1 ')+' le second';
+  p(ruler+'. '+(home(l)===home(r)?'La maison '+home(l)+' concentre l’enjeu autour d’une même question, '+stakes[home(l)-1]+'.':'De la maison '+home(l)+' à la maison '+home(r)+', '+stakes[home(l)-1]+' peut dépendre directement de '+stakes[home(r)-1]+'.'));
+ }
  const tech=add(b,'details','','reading-tech');add(tech,'summary','Maîtrises, dignités et aspects liés');
  for(const [i,z] of [[x.i,x.za],[x.j,x.zb]]){
   const ruler=R[z],hs=c.ruled(i),d=dignity(i,z).label;
@@ -206,8 +206,8 @@ if(type==='sky'||type==='personal'){
  text=duos[pair(x)];
  if(type==='personal'){
   const h=x.transitHouse,n=x.natalHouse;
-  text+=' '+planet(x.i)+' traverse ta maison '+h+' et forme '+['une conjonction','une opposition','un carré','un trigone','un sextile'][x.k]+' avec '+['ton Soleil natal','ta Lune natale','ton Mercure natal','ta Vénus natale','ton Mars natal','ton Jupiter natal','ton Saturne natal','ton Uranus natal','ton Neptune natal','ton Pluton natal'][x.j]+'.';
-  text+=' '+(h===n?'Tout se joue ici autour d’un même sujet, '+scenes[n-1]+'.':'Observe ce qui relie '+scenes[h-1]+' et '+scenes[n-1]+'.')+' '+questions[n-1];
+  text+=' '+planet(x.i)+' traverse ta maison '+h+' et forme '+['une conjonction','une opposition','un carré','un trigone','un sextile','un quinconce'][x.k]+' avec '+['ton Soleil natal','ta Lune natale','ton Mercure natal','ta Vénus natale','ton Mars natal','ton Jupiter natal','ton Saturne natal','ton Uranus natal','ton Neptune natal','ton Pluton natal'][x.j]+'.';
+  text+=' '+(h===n?'Tout se joue ici autour d’un même sujet, '+scenes[n-1]+'.':'Observe ce qui relie '+scenes[h-1]+' et '+scenes[n-1]+'.')+' '+angleReading(x);
  }else text+=' '+angleReading(x);
 }
 else{add(head,'small',Z[x.za][0]+' · '+Z[x.zb][0]+' · '+x.error.toFixed(2).replace('.',',')+'° d’orbe','sadim-natal-orb');natalCriticalQuote(head,x,c);natalRich(b,x,c);return;}
