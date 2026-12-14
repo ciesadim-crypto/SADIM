@@ -35,3 +35,9 @@ Les 45 scènes du ciel collectif illustrent des situations possibles. Leur lectu
 ## V27 — Ouverture d’Aujourd’hui
 
 Les modules SOMA et Aujourd’hui attendent DOMContentLoaded pour rendre la première lecture. Ne pas réintroduire de délai fixe. Le profil actif peut être restauré pendant que les scripts sont encore en cours de chargement. Vérifier le changement de jour, la réouverture du volet et le chargement ralenti avec `python tests/startup.py`.
+
+## V28 — Aujourd’hui en français courant
+
+Dans le volet français, montrer d’abord une scène concrète et une piste pour la journée. Réserver les maisons, degrés, maîtrises et mouvements des astres à « Voir les détails astrologiques ». Le module `modules/28-jour.js` sélectionne les textes à partir des contacts du moteur existant. Conserver la lecture détaillée et ses citations. Les autres vues de SOMA restent accessibles séparément.
+
+La lumière derrière la salutation utilise deux calques dans `modules/15-daily-integrated.js`. Les dimensions suivent la densité de pixels de l’écran. Les animations de `atmosphere.css` respectent la préférence de réduction des mouvements. Lors des essais sur mobile, contrôler la largeur du dialogue et le contour du bouton de fermeture au clavier.

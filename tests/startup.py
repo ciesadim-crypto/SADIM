@@ -13,7 +13,7 @@ async def test():
         options['proxy']={'server':os.environ['TEST_PROXY']}
     async with async_playwright() as pw:
         browser=await pw.chromium.launch(**options)
-        for deferred in ['22-day-navigation','25-delineation']:
+        for deferred in ['22-day-navigation','28-jour','25-delineation']:
             page=await browser.new_page(service_workers='block',timezone_id='UTC')
             errors=[]
             page.on('pageerror',lambda e:errors.append(str(e)))
@@ -30,6 +30,14 @@ async def test():
             content=panel.locator('#dailyContent')
             print(deferred,(await content.inner_text())[:100],str(errors)[:180])
             assert await content.locator('.sadim-mode-today').count()==1 and not errors
+            assert await content.locator('.jour-lecture').is_visible()
+            toggle=content.locator('.jour-astro>summary')
+            cards=content.locator('.jour-astro .sadim-aspect-mast')
+            assert not await cards.first.is_visible()
+            await toggle.click()
+            assert await cards.first.is_visible()
+            await toggle.click()
+            assert not await cards.first.is_visible()
             date=panel.locator('input[type=date]')
             original=await date.input_value()
             await page.get_by_role('button',name='Next day').click()

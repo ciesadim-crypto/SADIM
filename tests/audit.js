@@ -49,6 +49,12 @@
    sadimSelectedTime=u;sadimReadingActive=true;
    const today=dailySkyArticle(),all=audit(today);
    assert(!quotes.has(today.querySelector('blockquote')?.textContent),'citation du jour');
+   const lead=today.querySelector('.jour-lecture'),astro=today.querySelector('details.jour-astro');
+   assert(lead?.querySelector('h2')&&lead.querySelectorAll(':scope > p').length>=2,'lecture du jour absente');
+   assert(!/maison [0-9]|\b(?:orbe|profection|maîtrise|élongation|transit|conjonction|trigone|quinconce|sextile|rétrograde)s?\b|degré exact|[0-9]°/i.test(lead.textContent),'jargon '+lead.textContent);
+   assert(astro&&!astro.open&&astro.querySelector('.sadim-aspect-mast')&&astro.querySelector('.reading-tech'),'détails');
+   assert(!lead.querySelector('.sadim-aspect-mast')&&lead.querySelector('.sadim-moon-disc'),'lune');
+
    const exact=[false,true].flatMap(fixed=>sadimCycles.dayContacts(u,consultationDay(u),fixed?v:null,h)
     .filter(x=>x.exact).map(x=>[x.i,x.j,x.k,x.time,fixed]));
    audit(sadimModeReading('sky'));
@@ -62,7 +68,7 @@
     assert(card.querySelector('.sadim-aspect-mast')&&card.querySelectorAll(':scope > p').length>=2,'transit incomplet '+q.date+' '+card.textContent.slice(0,260));
     assert([...card.querySelectorAll(':scope > small')].some(a=>/^(Passage[s]? exact|Aucun passage exact)/.test(a.textContent))||card.textContent.includes('hors couverture'),'date hors de la fiche '+card.textContent.slice(0,120));
    }
-   return {t,v,houses:v.map(p=>h.house(p)),asc:h.asc,speed:net.speed,edges,exact,intro:intro.join('\n'),daily:today.querySelectorAll('.daily-essay').length,today:all};
+   return {brief:Array.from(lead.querySelectorAll(':scope > p'),p=>p.textContent).join('\n'),t,v,houses:v.map(p=>h.house(p)),asc:h.asc,speed:net.speed,edges,exact,intro:intro.join('\n'),daily:today.querySelectorAll('.daily-essay').length,today:all};
   });
  }finally{getActiveProfile=old;sadimReadingActive=active;sadimSelectedTime=selected}
 }

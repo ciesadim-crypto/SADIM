@@ -269,3 +269,73 @@ body .sadim-delineation .sadim-lunar p.day-synthesis{
 body .reading-tech :is(p,small){overflow-wrap:anywhere!important;white-space:pre-line}
 body .reading-tech small{display:block;margin:.75rem auto}
 }
+
+@layer atmosphere{
+/* Aire de diffusion distincte du cadrage du bouton et de son focus. */
+body #dailyWelcome .daily-head{
+ isolation:isolate;overflow:visible!important;position:relative;
+ grid-template-columns:44px minmax(0,1fr) 44px!important;
+ padding:12px 0 16px!important;gap:3px!important;
+}
+body #dailyWelcome .daily-head .daily-nebula{
+ display:block;position:absolute;inset:-34% 0 -36%;pointer-events:none;
+ z-index:0;overflow:hidden;animation:none!important;
+ -webkit-mask-image:radial-gradient(ellipse 53% 49% at center,#000 28%,#000e 46%,#0006 72%,transparent 100%);
+ mask-image:radial-gradient(ellipse 53% 49% at center,#000 28%,#000e 46%,#0006 72%,transparent 100%);
+}
+body #dailyWelcome .daily-nebula canvas{
+ display:block!important;position:absolute;inset:0;width:100%!important;height:100%!important;
+ max-width:none!important;max-height:none!important;background:transparent!important;
+ border:none!important;border-radius:0!important;opacity:.84;pointer-events:none;
+}
+body #dailyWelcome .daily-nebula canvas+canvas{mix-blend-mode:screen;opacity:.62}
+body #dailyWelcome #dailyHello{outline:none!important;text-shadow:0 1px 9px #162439bb,0 0 18px #d2e6ff5e!important}
+body #dailyWelcome #dailyClose{
+ align-self:center!important;justify-self:center;min-height:40px!important;
+ min-width:40px!important;width:40px!important;height:40px!important;
+ line-height:1!important;display:grid;place-items:center;
+}
+body #dailyWelcome #dailyClose:focus-visible{outline-offset:-3px!important}
+@keyframes brumeSADIM{
+ 0%{transform:translate3d(-7%,4%,0) scale(.96) rotate(-3deg);opacity:.7}
+ 54%{transform:translate3d(2%,-4%,0) scale(1.045) rotate(2deg);opacity:.96}
+ 100%{transform:translate3d(9%,3%,0) scale(1.08) rotate(-2deg);opacity:.78}
+}
+@keyframes nacreSADIM{
+ 0%{transform:translate3d(8%,-5%,0) rotate(-3deg) scale(1.12);opacity:.62}
+ 52%{transform:translate3d(-3%,4%,0) rotate(3deg) scale(.95);opacity:.41}
+ 100%{transform:translate3d(-10%,-2%,0) rotate(-1deg) scale(1.04);opacity:.68}
+}
+@media(prefers-reduced-motion:no-preference){
+ body #dailyWelcome[open] .daily-nebula canvas:first-child{animation:brumeSADIM 13s ease-in-out -4s infinite alternate!important}
+ body #dailyWelcome[open] .daily-nebula canvas:last-child{animation:nacreSADIM 17s ease-in-out -9s infinite alternate!important}
+}
+@media(prefers-reduced-motion:reduce){
+ body #dailyWelcome .daily-nebula canvas{animation:none!important}
+}
+body #dailyWelcome .jour-lecture{
+ margin:0 auto!important;padding:0 clamp(3px,1.25vw,10px)!important;max-width:60ch;text-align:center;
+ box-sizing:border-box!important;border:0!important;box-shadow:none!important;background:none!important;
+}
+@media(min-width:641px){
+ body #dailyWelcome .daily-head{margin:0 14px!important}
+}
+body #dailyWelcome .jour-lecture h2{font-size:clamp(1.35rem,4.7vw,1.85rem)!important;margin:.85em auto .7em!important}
+body #dailyWelcome .jour-lecture h3{font-size:1.13rem!important;margin:1.7em auto .55em!important}
+body #dailyWelcome .jour-lecture p{margin:.85em auto!important;line-height:1.65!important;text-align:justify!important;text-align-last:center!important}
+body #dailyWelcome .jour-lune{min-height:0!important;padding:0!important;margin:4px 0 0!important}
+body #dailyWelcome .jour-lune .sadim-moon-disc{margin-bottom:-2px!important}
+body #dailyWelcome .jour-lune .jour-phase{margin:0 auto!important;display:block;color:#d2dfed!important;font-size:.86rem!important;letter-spacing:.035em!important}
+body #dailyWelcome .jour-lecture .sadim-lunar-maxim{margin:1.9rem auto 1.6rem!important}
+body #dailyWelcome .jour-astro{max-width:100%;box-sizing:border-box}
+body #dailyWelcome .jour-astro>summary{font-size:.97rem!important;min-height:44px!important;padding:4px 0!important}
+body #dailyWelcome .jour-astro>.jour-source{display:block;margin:.9rem auto!important;line-height:1.65!important}
+body #dailyWelcome .jour-astro[open]{padding-inline:0!important;background:transparent!important}
+body #dailyWelcome .jour-astro[open]>summary{background:#8497bb12!important;border-radius:22px}
+body #dailyWelcome .sadim-day-nav{margin-bottom:6px!important}
+@media(max-width:365px){
+ body #dailyWelcome .daily-head small{font-size:.63rem!important;letter-spacing:.07em!important}
+ body #dailyWelcome .daily-head h2{font-size:1.23rem!important}
+ body #dailyWelcome .sadim-day-nav{grid-template-columns:32px minmax(0,1fr) 32px auto!important;gap:4px!important}
+}
+}

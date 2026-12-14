@@ -75,6 +75,7 @@ for q,row in zip(cases,rows):
     readings.add(row['intro'])
     count+=row['daily']
 print('Profiles / distinct readings',len(rows),len(readings))
+print('Distinct short daily readings',len({r['brief'] for r in rows}))
 print('Longitudes / mean / max arcsec',len(longitudes),sum(longitudes)/len(longitudes),max(longitudes))
 print('Asc max arcsec / speed max deg per day',max(asc),max(speeds))
 print('Aspects / motion checks / errors',sum(len(r['edges']) for r in rows),len(states),states.count(False))

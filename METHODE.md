@@ -49,3 +49,11 @@ La variable CHROMIUM permet d’indiquer un exécutable local. Les données simu
 Le contrôle linguistique compare, pour chaque profil, les phrases des paragraphes de NATAL, Aujourd’hui, SKY et TRANSITS. Il exclut les données techniques et les libellés. Il cherche les doublons, les interpolations invalides et quelques fautes de liaison. Le contrôle des citations est séparé. Ces tests complètent la relecture humaine de cas contrastés.
 
 Pour tester le démarrage, lancer `python tests/startup.py` avec le même serveur. Le navigateur retarde séparément le chargement de la navigation et du moteur d’interprétation. Il vérifie l’ouverture d’Aujourd’hui, le changement de date et la réouverture du volet. Ce contrôle se fait sans cache du service worker afin de reproduire une arrivée tardive des fichiers.
+
+## Lecture courte d’Aujourd’hui
+
+La v28 présente une lecture française en deux temps. Le premier texte part d’un contact de la journée, de préférence exact ou lunaire. Son choix tient aussi compte du lien avec une planète natale touchée par un transit lent et du maître de l’année. Les douze maisons natales et les six types d’aspects correspondent à 72 situations écrites en langage courant. Sans coordonnées de naissance, le choix dépend des astres du ciel collectif, sans attribuer de maisons à la personne.
+
+Lorsqu’un autre contact lent est disponible, « Sur la durée » l’interprète selon la planète en mouvement et la maison natale concernée. Les trigones et sextiles donnent la priorité aux soutiens disponibles. Ces deux ensembles de 60 textes sont des choix de rédaction. Un même contact peut durer plusieurs jours et des profils différents peuvent partager une partie de la lecture.
+
+« Voir les détails astrologiques » permet d’identifier le contact retenu et de retrouver les calculs, les aspects personnels, les aspects collectifs et le commentaire complet. Les deux lectures utilisent la même date, le même fuseau et le même profil.
